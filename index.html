@@ -52,7 +52,9 @@
       padding: 5px 12px;
       font-weight: 800;
       font-size: 13px;
+      cursor: pointer;
     }
+    .balance-pill:hover { background: #332b56; }
     .user-pill { font-size: 12px; color: var(--muted); font-weight: 700; padding: 3px 6px; }
 
     .btn {
@@ -70,6 +72,7 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.gold { background: var(--gold); color: #191304; border-color: var(--gold); }
     .btn.green { background: var(--green); color: #0b1e1c; border-color: var(--green); }
+    .btn.red { background: var(--red); color: #fff; border-color: var(--red); }
     .btn.small { padding: 5px 9px; font-size: 12px; }
 
     .page-layout {
@@ -253,15 +256,36 @@
     .lb-meta { font-size: 12px; color: var(--muted); }
     .lb-score { color: var(--gold); font-weight: 900; white-space: nowrap; }
 
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
     .admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    .admin-toolbar input { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 13px; }
+    .admin-toolbar input, .admin-toolbar select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 13px; }
     .admin-table-wrap { overflow-x: auto; }
     .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .admin-table th, .admin-table td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: middle; }
     .admin-table th { color: var(--gold); font-size: 12px; }
     .milestone-tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(245, 183, 0, 0.18); color: var(--gold); border: 1px solid var(--gold); }
+    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .status-badge.pending { background: rgba(245, 183, 0, 0.18); color: var(--gold); border: 1px solid var(--gold); }
+    .status-badge.approved { background: rgba(46, 196, 182, 0.18); color: var(--green); border: 1px solid var(--green); }
+    .status-badge.rejected { background: rgba(230, 57, 70, 0.2); color: #ff7b86; border: 1px solid var(--red); }
     .gift-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .gift-input { width: 78px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 12px; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(8, 6, 15, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--gold); border-radius: 18px; padding: 20px; box-shadow: 0 20px 48px rgba(0,0,0,0.6); max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 19px; color: var(--gold); }
+    .exchange-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .exchange-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .exchange-box .lbl { font-size: 11px; color: var(--muted); }
+    .exchange-box .val { font-size: 20px; font-weight: 900; color: var(--gold); margin-top: 2px; }
+    .my-requests { margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; }
+    .my-requests h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+    .req-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel-2); border-radius: 10px; padding: 9px 12px; font-size: 12px; margin-bottom: 7px; }
+
     .toast-banner { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: var(--panel-2); border: 1px solid var(--gold); color: var(--text); padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 13px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none; }
   </style>
 </head>
@@ -271,11 +295,11 @@
     <div class="hud-right">
       <span class="user-pill" id="userNameLabel">Игрок</span>
       <span class="user-pill" id="statsLabel">Побед: 0 / 0</span>
-      <div class="balance-pill">Фишки: <span id="balanceValue">1000</span></div>
+      <button class="balance-pill" id="myChipsBtn" type="button" title="Обменять фишки на рубли">🪙 Свои фишки: <span id="balanceValue">1000</span></button>
       <button class="btn small green" id="dailyBtn" type="button">🎁 Бонус</button>
       <button class="btn small gold" id="refillBtn" type="button" style="display:none;">+500</button>
       <button class="btn small" id="leaderboardBtn" type="button">🏆 Рейтинг</button>
-      <button class="btn small gold" id="adminBtn" type="button" style="display:none;">🛡️ Админка</button>
+      <button class="btn small gold" id="adminBtn" type="button" style="display:none;">🛡️ Админка <span id="adminReqBadge" style="display:none;">(0)</span></button>
       <button class="btn small" id="soundBtn" type="button">🔊</button>
       <button class="btn small" id="logoutBtn" type="button">Выйти</button>
     </div>
@@ -495,26 +519,61 @@
             <h2>🛡️ Кабинет администратора</h2>
             <button class="btn small back-btn" type="button">← Меню</button>
           </div>
-          <div class="admin-toolbar">
-            <input id="adminSearchInput" type="text" placeholder="Поиск игрока по имени..." />
-            <button class="btn small" id="adminOnlyMilestonesBtn" type="button">Только 10 000+ 🪙</button>
-            <button class="btn small gold" id="adminRefreshBtn" type="button">↻ Обновить</button>
+          <div class="admin-tabs">
+            <button class="btn small gold" id="adminTabPayouts" type="button">💸 Заявки на обмен <span id="adminTabReqCount">(0)</span></button>
+            <button class="btn small" id="adminTabPlayers" type="button">👥 Игроки и подарки</button>
           </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Игрок</th>
-                  <th>Фишки</th>
-                  <th>Побед</th>
-                  <th>Статус</th>
-                  <th>Выдать подарок</th>
-                </tr>
-              </thead>
-              <tbody id="adminPlayersBody">
-                <tr><td colspan="5">Загрузка списка игроков...</td></tr>
-              </tbody>
-            </table>
+
+          <div class="admin-section active" id="adminPayoutsSection">
+            <div class="admin-toolbar">
+              <select id="adminReqFilter">
+                <option value="pending">На рассмотрении</option>
+                <option value="all">Все заявки</option>
+                <option value="approved">Одобренные</option>
+                <option value="rejected">Отклонённые</option>
+              </select>
+              <button class="btn small gold" id="adminReqRefreshBtn" type="button">↻ Обновить заявки</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Игрок</th>
+                    <th>Обмен</th>
+                    <th>Реквизиты</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRequestsBody">
+                  <tr><td colspan="5">Загрузка заявок...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-section" id="adminPlayersSection">
+            <div class="admin-toolbar">
+              <input id="adminSearchInput" type="text" placeholder="Поиск игрока по имени..." />
+              <button class="btn small" id="adminOnlyMilestonesBtn" type="button">Только 10 000+ 🪙</button>
+              <button class="btn small gold" id="adminRefreshBtn" type="button">↻ Обновить</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Игрок</th>
+                    <th>Фишки</th>
+                    <th>Побед</th>
+                    <th>Статус</th>
+                    <th>Выдать подарок</th>
+                  </tr>
+                </thead>
+                <tbody id="adminPlayersBody">
+                  <tr><td colspan="5">Загрузка списка игроков...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -541,6 +600,38 @@
         </div>
       </div>
     </aside>
+  </div>
+
+  <!-- Модалка «Свои фишки» / Обмен на рубли -->
+  <div class="modal-backdrop" id="payoutModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🪙 Свои фишки — обмен на рубли</h3>
+        <button class="btn small" id="closePayoutModalBtn" type="button">✕</button>
+      </div>
+      <div class="exchange-summary">
+        <div class="exchange-box"><div class="lbl">Текущий баланс</div><div class="val"><span id="modalBalance">1000</span> 🪙</div></div>
+        <div class="exchange-box"><div class="lbl">Доступно к обмену</div><div class="val"><span id="modalMaxChips">1000</span> 🪙</div></div>
+      </div>
+      <form id="payoutForm">
+        <div class="field">
+          <label for="payoutChipsInput">Сколько фишек обменять (курс: 1000 🪙 = 1 ₽, шаг 1000)</label>
+          <input id="payoutChipsInput" type="number" step="1000" min="1000" required />
+        </div>
+        <div class="bet-row" id="payoutPresets"></div>
+        <div class="status-box" id="payoutPreview">К выплате: <strong>0 ₽</strong></div>
+        <div class="field">
+          <label for="payoutDetailsInput">Реквизиты для перевода (карта, СБП, телефон или кошелёк)</label>
+          <input id="payoutDetailsInput" type="text" required minlength="5" maxlength="120" placeholder="Например: СБП +7 999 000-00-00 (Т-Банк)" />
+        </div>
+        <div class="auth-error" id="payoutError"></div>
+        <button class="btn gold" id="submitPayoutBtn" type="submit" style="width:100%;">Отправить запрос администратору</button>
+      </form>
+      <div class="my-requests">
+        <h4>Мои запросы на обмен</h4>
+        <div id="myPayoutsList"><div class="lb-meta">Запросов пока нет.</div></div>
+      </div>
+    </div>
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
@@ -573,6 +664,7 @@
     const DAILY_BONUS = 250;
     const DAY_MS = 24 * 60 * 60 * 1000;
     const GIFT_MILESTONE = 10000;
+    const CHIPS_PER_RUBLE = 1000;
 
     let authMode = 'login', currentUser = null, currentNick = 'Игрок', isAdmin = false;
     let balance = 1000, wins = 0, gamesPlayed = 0, lastDailyAt = 0;
@@ -580,7 +672,8 @@
     const selectedBet = { slots: 50, roulette: 50, dice: 50, coin: 50, blackjack: 50, fortune: 50, crash: 50, mines: 50, poker: 50 };
     let rouletteChoice = 'red', diceChoice = 'low', coinChoice = 'heads', wheelDeg = 0, fortuneDeg = 0;
     let adminPlayersCache = [], adminOnlyMilestones = false, giftUnsub = null;
-    let presenceUnsub = null, connectedUnsub = null;
+    let presenceUnsub = null, connectedUnsub = null, myPayoutsUnsub = null, adminPayoutsUnsub = null;
+    let adminRequestsCache = [];
 
     const toFakeEmail = (login) => `${login.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@arcade.local`;
 
@@ -676,6 +769,219 @@
         }
       });
     }
+
+    function statusLabel(status) {
+      if (status === 'approved') return '<span class="status-badge approved">Одобрено</span>';
+      if (status === 'rejected') return '<span class="status-badge rejected">Отклонено</span>';
+      return '<span class="status-badge pending">На проверке</span>';
+    }
+
+    function subscribeMyPayouts(uid) {
+      if (myPayoutsUnsub) { myPayoutsUnsub(); myPayoutsUnsub = null; }
+      myPayoutsUnsub = onValue(ref(db, `arcade_user_payouts/${uid}`), (snap) => {
+        const list = document.getElementById('myPayoutsList');
+        if (!snap.exists()) {
+          list.innerHTML = '<div class="lb-meta">Запросов пока нет.</div>';
+          return;
+        }
+        const items = Object.entries(snap.val())
+          .map(([id, r]) => ({ id, ...r }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        list.innerHTML = '';
+        items.forEach((r) => {
+          const div = document.createElement('div');
+          div.className = 'req-item';
+          const dt = r.createdAt ? new Date(r.createdAt).toLocaleString('ru-RU') : '';
+          div.innerHTML = `<div><strong>${r.chips} 🪙 → ${r.rubles} ₽</strong><div class="lb-meta">${r.details || ''} • ${dt}</div></div>${statusLabel(r.status)}`;
+          list.appendChild(div);
+        });
+      });
+    }
+
+    function subscribeAdminPayouts() {
+      if (adminPayoutsUnsub) { adminPayoutsUnsub(); adminPayoutsUnsub = null; }
+      adminPayoutsUnsub = onValue(ref(db, 'arcade_payout_requests'), (snap) => {
+        const rows = [];
+        if (snap.exists()) {
+          for (const [id, r] of Object.entries(snap.val())) {
+            rows.push({ id, ...r });
+          }
+        }
+        rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        adminRequestsCache = rows;
+        const pendingCount = rows.filter(r => r.status === 'pending').length;
+        const badge = document.getElementById('adminReqBadge');
+        const tabCount = document.getElementById('adminTabReqCount');
+        tabCount.textContent = `(${pendingCount})`;
+        if (pendingCount > 0) {
+          badge.style.display = 'inline';
+          badge.textContent = `(${pendingCount})`;
+        } else {
+          badge.style.display = 'none';
+        }
+        renderAdminRequests();
+      });
+    }
+
+    function renderAdminRequests() {
+      const tbody = document.getElementById('adminRequestsBody');
+      if (!tbody) return;
+      const filter = document.getElementById('adminReqFilter')?.value || 'pending';
+      const filtered = adminRequestsCache.filter(r => filter === 'all' ? true : r.status === filter);
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Заявок с таким статусом нет.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      filtered.forEach((r) => {
+        const tr = document.createElement('tr');
+        const dt = r.createdAt ? new Date(r.createdAt).toLocaleString('ru-RU') : '';
+        const actionsHtml = r.status === 'pending'
+          ? `<div class="gift-actions">
+               <button class="btn small green" data-action="approve">Одобрить</button>
+               <button class="btn small red" data-action="reject">Отклонить</button>
+             </div>`
+          : `<span class="lb-meta">Обработано</span>`;
+        tr.innerHTML = `
+          <td><strong>${r.userName || 'Игрок'}</strong><div class="lb-meta">${(r.uid || '').slice(0, 8)} • ${dt}</div></td>
+          <td><strong>${r.chips} 🪙</strong><div class="lb-meta">→ ${r.rubles} ₽</div></td>
+          <td>${r.details || '—'}</td>
+          <td>${statusLabel(r.status)}</td>
+          <td>${actionsHtml}</td>
+        `;
+        tr.querySelector('[data-action="approve"]')?.addEventListener('click', () => resolvePayoutRequest(r, 'approved'));
+        tr.querySelector('[data-action="reject"]')?.addEventListener('click', () => resolvePayoutRequest(r, 'rejected'));
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function resolvePayoutRequest(reqItem, nextStatus) {
+      if (!isAdmin || reqItem.status !== 'pending') return;
+      try {
+        await update(ref(db, `arcade_payout_requests/${reqItem.id}`), {
+          status: nextStatus,
+          resolvedAt: Date.now(),
+          resolvedBy: currentUser.uid
+        });
+        await update(ref(db, `arcade_user_payouts/${reqItem.uid}/${reqItem.id}`), {
+          status: nextStatus,
+          resolvedAt: Date.now()
+        });
+        if (nextStatus === 'rejected' && reqItem.uid && reqItem.chips > 0) {
+          await push(ref(db, `arcade_gifts/${reqItem.uid}`), {
+            amount: Number(reqItem.chips),
+            title: `Возврат за отклонённый обмен (${reqItem.rubles} ₽)`,
+            fromUid: currentUser.uid,
+            sentAt: Date.now()
+          });
+        }
+        showToast(nextStatus === 'approved' ? `✅ Заявка ${reqItem.userName} (${reqItem.rubles} ₽) одобрена` : `↩️ Заявка отклонена, фишки возвращены`);
+      } catch (err) {
+        showToast(`Ошибка: ${err.message}`);
+      }
+    }
+
+    function openPayoutModal() {
+      if (!currentUser) return;
+      const maxChips = Math.floor(balance / CHIPS_PER_RUBLE) * CHIPS_PER_RUBLE;
+      document.getElementById('modalBalance').textContent = balance;
+      document.getElementById('modalMaxChips').textContent = maxChips;
+      document.getElementById('payoutError').textContent = '';
+
+      const presets = document.getElementById('payoutPresets');
+      presets.innerHTML = '';
+      const input = document.getElementById('payoutChipsInput');
+      const submitBtn = document.getElementById('submitPayoutBtn');
+
+      if (maxChips < CHIPS_PER_RUBLE) {
+        input.value = '';
+        input.disabled = true;
+        submitBtn.disabled = true;
+        document.getElementById('payoutPreview').innerHTML = 'Нужно минимум <strong>1 000 🪙</strong> для обмена на 1 ₽';
+      } else {
+        input.disabled = false;
+        submitBtn.disabled = false;
+        input.max = String(maxChips);
+        if (!input.value || Number(input.value) > maxChips) input.value = String(maxChips);
+        const candidates = [1000, 2000, 5000, 10000, maxChips].filter((v, i, arr) => v >= 1000 && v <= maxChips && arr.indexOf(v) === i);
+        candidates.forEach((v) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bet-chip' + (Number(input.value) === v ? ' active' : '');
+          btn.textContent = v === maxChips ? `Макс (${v})` : `${v}`;
+          btn.addEventListener('click', () => {
+            input.value = String(v);
+            updatePayoutPreview();
+          });
+          presets.appendChild(btn);
+        });
+        updatePayoutPreview();
+      }
+      document.getElementById('payoutModal').classList.add('open');
+    }
+
+    function updatePayoutPreview() {
+      const maxChips = Math.floor(balance / CHIPS_PER_RUBLE) * CHIPS_PER_RUBLE;
+      const input = document.getElementById('payoutChipsInput');
+      let chips = Math.floor((Number(input.value) || 0) / CHIPS_PER_RUBLE) * CHIPS_PER_RUBLE;
+      if (chips > maxChips) chips = maxChips;
+      const rubles = chips / CHIPS_PER_RUBLE;
+      document.getElementById('payoutPreview').innerHTML = `К обмену: <strong>${chips} 🪙</strong> → к выплате: <strong>${rubles} ₽</strong>`;
+      document.querySelectorAll('#payoutPresets .bet-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.textContent.startsWith(String(chips)));
+      });
+    }
+
+    document.getElementById('myChipsBtn').addEventListener('click', openPayoutModal);
+    document.getElementById('closePayoutModalBtn').addEventListener('click', () => document.getElementById('payoutModal').classList.remove('open'));
+    document.getElementById('payoutModal').addEventListener('click', (e) => {
+      if (e.target.id === 'payoutModal') e.currentTarget.classList.remove('open');
+    });
+    document.getElementById('payoutChipsInput').addEventListener('input', updatePayoutPreview);
+
+    document.getElementById('payoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('payoutError');
+      errEl.textContent = '';
+      const maxChips = Math.floor(balance / CHIPS_PER_RUBLE) * CHIPS_PER_RUBLE;
+      const rawChips = Number(document.getElementById('payoutChipsInput').value);
+      const chips = Math.floor(rawChips / CHIPS_PER_RUBLE) * CHIPS_PER_RUBLE;
+      const details = document.getElementById('payoutDetailsInput').value.trim();
+
+      if (!Number.isFinite(chips) || chips < CHIPS_PER_RUBLE || chips > maxChips) {
+        errEl.textContent = `Укажите сумму кратно 1000 от 1000 до ${maxChips} 🪙.`;
+        return;
+      }
+      if (details.length < 5) {
+        errEl.textContent = 'Укажите корректные реквизиты для перевода.';
+        return;
+      }
+
+      const rubles = chips / CHIPS_PER_RUBLE;
+      const btn = document.getElementById('submitPayoutBtn');
+      btn.disabled = true;
+      try {
+        const reqRef = push(ref(db, 'arcade_payout_requests'));
+        const payload = {
+          uid: currentUser.uid,
+          userName: currentNick,
+          chips,
+          rubles,
+          details,
+          status: 'pending',
+          createdAt: Date.now()
+        };
+        await set(reqRef, payload);
+        await set(ref(db, `arcade_user_payouts/${currentUser.uid}/${reqRef.key}`), payload);
+        setBalanceDirect(balance - chips);
+        document.getElementById('payoutDetailsInput').value = '';
+        showToast(`📨 Запрос на обмен ${chips} 🪙 (${rubles} ₽) отправлен администратору`);
+        openPayoutModal();
+      } catch (err) {
+        errEl.textContent = `Ошибка отправки: ${err.message}`;
+        btn.disabled = false;
+      }
+    });
 
     function beep(freq, dur = 0.08, type = 'sine') {
       if (!soundOn) return;
@@ -786,6 +1092,8 @@
         subscribeAnalytics();
         subscribePresence(user.uid);
         subscribeGifts(user.uid);
+        subscribeMyPayouts(user.uid);
+        if (isAdmin) subscribeAdminPayouts();
         document.getElementById('topbar').style.display = 'flex';
         document.getElementById('sidebar').style.display = 'flex';
         layout.classList.remove('auth-layout');
@@ -794,7 +1102,10 @@
         if (giftUnsub) { giftUnsub(); giftUnsub = null; }
         if (connectedUnsub) { connectedUnsub(); connectedUnsub = null; }
         if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+        if (myPayoutsUnsub) { myPayoutsUnsub(); myPayoutsUnsub = null; }
+        if (adminPayoutsUnsub) { adminPayoutsUnsub(); adminPayoutsUnsub = null; }
         document.getElementById('onlineNow').textContent = '0';
+        document.getElementById('payoutModal').classList.remove('open');
         isAdmin = false;
         document.getElementById('topbar').style.display = 'none';
         document.getElementById('sidebar').style.display = 'none';
@@ -811,6 +1122,15 @@
       if (Date.now() < lastDailyAt + DAY_MS) return;
       lastDailyAt = Date.now(); setBalanceDirect(balance + DAILY_BONUS); beep(780, 0.16, 'triangle');
     });
+
+    function switchAdminTab(tab) {
+      const isPayouts = tab === 'payouts';
+      document.getElementById('adminTabPayouts').classList.toggle('gold', isPayouts);
+      document.getElementById('adminTabPlayers').classList.toggle('gold', !isPayouts);
+      document.getElementById('adminPayoutsSection').classList.toggle('active', isPayouts);
+      document.getElementById('adminPlayersSection').classList.toggle('active', !isPayouts);
+      if (!isPayouts && !adminPlayersCache.length) loadAdminPlayers();
+    }
 
     async function loadAdminPlayers() {
       if (!isAdmin) return;
@@ -915,6 +1235,7 @@
 
     function renderBetRows() {
       document.querySelectorAll('.bet-row').forEach(row => {
+        if (row.id === 'payoutPresets') return;
         const game = row.dataset.game;
         row.innerHTML = '<span style="font-size:13px;color:var(--muted);">Ставка:</span>';
         BETS.forEach(b => {
@@ -963,7 +1284,7 @@
       }, 75);
     });
 
-    // 2. Рулетка (SVG 320x320 с числами 0-36)
+    // 2. Рулетка
     document.querySelectorAll('#rouletteChoices .choice-btn').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('#rouletteChoices .choice-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active'); rouletteChoice = btn.dataset.bet;
@@ -973,48 +1294,32 @@
       const svg = document.getElementById('wheelEl');
       const count = ROULETTE_ORDER.length;
       const step = 360 / count;
-      const outerR = 152;
-      const innerR = 46;
+      const outerR = 152, innerR = 46;
       const ns = 'http://www.w3.org/2000/svg';
       svg.innerHTML = '';
 
       const rim = document.createElementNS(ns, 'circle');
-      rim.setAttribute('r', '157');
-      rim.setAttribute('fill', '#141022');
-      rim.setAttribute('stroke', '#f5b700');
-      rim.setAttribute('stroke-width', '5');
+      rim.setAttribute('r', '157'); rim.setAttribute('fill', '#141022'); rim.setAttribute('stroke', '#f5b700'); rim.setAttribute('stroke-width', '5');
       svg.appendChild(rim);
 
       ROULETTE_ORDER.forEach((num, i) => {
-        const startDeg = -90 + i * step - step / 2;
-        const endDeg = startDeg + step;
-        const sRad = (startDeg * Math.PI) / 180;
-        const eRad = (endDeg * Math.PI) / 180;
-
+        const startDeg = -90 + i * step - step / 2, endDeg = startDeg + step;
+        const sRad = (startDeg * Math.PI) / 180, eRad = (endDeg * Math.PI) / 180;
         const x1o = Math.cos(sRad) * outerR, y1o = Math.sin(sRad) * outerR;
         const x2o = Math.cos(eRad) * outerR, y2o = Math.sin(eRad) * outerR;
         const x2i = Math.cos(eRad) * innerR, y2i = Math.sin(eRad) * innerR;
         const x1i = Math.cos(sRad) * innerR, y1i = Math.sin(sRad) * innerR;
-
         const fill = num === 0 ? '#147a6c' : (RED_NUMS.has(num) ? '#c92a3d' : '#1b1a29');
         const path = document.createElementNS(ns, 'path');
         path.setAttribute('d', `M ${x1i.toFixed(2)} ${y1i.toFixed(2)} L ${x1o.toFixed(2)} ${y1o.toFixed(2)} A ${outerR} ${outerR} 0 0 1 ${x2o.toFixed(2)} ${y2o.toFixed(2)} L ${x2i.toFixed(2)} ${y2i.toFixed(2)} A ${innerR} ${innerR} 0 0 0 ${x1i.toFixed(2)} ${y1i.toFixed(2)} Z`);
-        path.setAttribute('fill', fill);
-        path.setAttribute('stroke', 'rgba(245,183,0,0.55)');
-        path.setAttribute('stroke-width', '1');
+        path.setAttribute('fill', fill); path.setAttribute('stroke', 'rgba(245,183,0,0.55)'); path.setAttribute('stroke-width', '1');
         svg.appendChild(path);
 
-        const midDeg = -90 + i * step;
-        const mRad = (midDeg * Math.PI) / 180;
-        const labelR = 132;
-        const lx = Math.cos(mRad) * labelR;
-        const ly = Math.sin(mRad) * labelR;
-
+        const midDeg = -90 + i * step, mRad = (midDeg * Math.PI) / 180, labelR = 132;
+        const lx = Math.cos(mRad) * labelR, ly = Math.sin(mRad) * labelR;
         const txt = document.createElementNS(ns, 'text');
-        txt.setAttribute('x', lx.toFixed(2));
-        txt.setAttribute('y', ly.toFixed(2));
-        txt.setAttribute('text-anchor', 'middle');
-        txt.setAttribute('dominant-baseline', 'central');
+        txt.setAttribute('x', lx.toFixed(2)); txt.setAttribute('y', ly.toFixed(2));
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'central');
         txt.setAttribute('class', 'roulette-num-label');
         txt.setAttribute('transform', `rotate(${midDeg + 90} ${lx.toFixed(2)} ${ly.toFixed(2)})`);
         txt.textContent = String(num);
@@ -1025,20 +1330,16 @@
 
     document.getElementById('spinRouletteBtn').addEventListener('click', () => {
       if (busy) return; const bet = takeBet('roulette'); if (!bet) return; busy = true;
-      const count = ROULETTE_ORDER.length;
-      const step = 360 / count;
-      const idx = Math.floor(Math.random() * count);
-      const num = ROULETTE_ORDER[idx];
+      const count = ROULETTE_ORDER.length, step = 360 / count;
+      const idx = Math.floor(Math.random() * count), num = ROULETTE_ORDER[idx];
       const targetOffset = (-idx * step + 360) % 360;
       const currentMod = ((wheelDeg % 360) + 360) % 360;
-      const delta = (targetOffset - currentMod + 360) % 360;
-      wheelDeg += 1080 + delta;
+      wheelDeg += 1080 + ((targetOffset - currentMod + 360) % 360);
       document.getElementById('wheelEl').style.transform = `rotate(${wheelDeg}deg)`;
       setTimeout(() => {
         const hub = document.getElementById('wheelNum');
         const isZero = num === 0, isRed = !isZero && RED_NUMS.has(num), isEven = !isZero && num % 2 === 0;
-        hub.textContent = num;
-        hub.className = 'roulette-hub ' + (isZero ? 'zero' : (isRed ? 'red' : 'black'));
+        hub.textContent = num; hub.className = 'roulette-hub ' + (isZero ? 'zero' : (isRed ? 'red' : 'black'));
         let mult = 0;
         if (rouletteChoice==='zero' && isZero) mult = 14; else if (rouletteChoice==='red' && isRed) mult = 2;
         else if (rouletteChoice==='black' && !isZero && !isRed) mult = 2; else if (rouletteChoice==='even' && isEven) mult = 2;
@@ -1114,7 +1415,7 @@
       if (d>21 || p>d) endBj(`Победа ${p}:${d}! +${bjBet*2}`, 2); else if (p===d) endBj(`Ничья ${p}:${d}.`, 1); else endBj(`Дилер выиграл ${d}:${p}.`, 0);
     });
 
-    // 6. Колесо фортуны (SVG с подписями секторов)
+    // 6. Колесо фортуны
     const FORTUNE_SECTORS = [
       { label: 'x5', mult: 5, color: '#e09f00' },
       { label: 'x1.5', mult: 1.5, color: '#1b9aaa' },
@@ -1124,47 +1425,23 @@
     ];
     function renderFortuneWheel() {
       const svg = document.getElementById('fortuneWheelEl');
-      const count = FORTUNE_SECTORS.length;
-      const step = 360 / count;
-      const r = 104;
-      const ns = 'http://www.w3.org/2000/svg';
+      const count = FORTUNE_SECTORS.length, step = 360 / count, r = 104, ns = 'http://www.w3.org/2000/svg';
       svg.innerHTML = '';
-
       const rim = document.createElementNS(ns, 'circle');
-      rim.setAttribute('r', '109');
-      rim.setAttribute('fill', 'none');
-      rim.setAttribute('stroke', '#f5b700');
-      rim.setAttribute('stroke-width', '5');
+      rim.setAttribute('r', '109'); rim.setAttribute('fill', 'none'); rim.setAttribute('stroke', '#f5b700'); rim.setAttribute('stroke-width', '5');
       svg.appendChild(rim);
-
       FORTUNE_SECTORS.forEach((sec, i) => {
-        const startDeg = -90 + i * step - step / 2;
-        const endDeg = startDeg + step;
-        const startRad = (startDeg * Math.PI) / 180;
-        const endRad = (endDeg * Math.PI) / 180;
-        const x1 = Math.cos(startRad) * r;
-        const y1 = Math.sin(startRad) * r;
-        const x2 = Math.cos(endRad) * r;
-        const y2 = Math.sin(endRad) * r;
-
+        const startDeg = -90 + i * step - step / 2, endDeg = startDeg + step;
+        const sRad = (startDeg * Math.PI) / 180, eRad = (endDeg * Math.PI) / 180;
         const path = document.createElementNS(ns, 'path');
-        path.setAttribute('d', `M 0 0 L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
-        path.setAttribute('fill', sec.color);
-        path.setAttribute('stroke', '#f5b700');
-        path.setAttribute('stroke-width', '2');
+        path.setAttribute('d', `M 0 0 L ${(Math.cos(sRad)*r).toFixed(2)} ${(Math.sin(sRad)*r).toFixed(2)} A ${r} ${r} 0 0 1 ${(Math.cos(eRad)*r).toFixed(2)} ${(Math.sin(eRad)*r).toFixed(2)} Z`);
+        path.setAttribute('fill', sec.color); path.setAttribute('stroke', '#f5b700'); path.setAttribute('stroke-width', '2');
         svg.appendChild(path);
-
-        const midDeg = -90 + i * step;
-        const midRad = (midDeg * Math.PI) / 180;
-        const labelR = 72;
-        const lx = Math.cos(midRad) * labelR;
-        const ly = Math.sin(midRad) * labelR;
-
+        const midDeg = -90 + i * step, mRad = (midDeg * Math.PI) / 180, labelR = 72;
+        const lx = Math.cos(mRad) * labelR, ly = Math.sin(mRad) * labelR;
         const txt = document.createElementNS(ns, 'text');
-        txt.setAttribute('x', lx.toFixed(2));
-        txt.setAttribute('y', ly.toFixed(2));
-        txt.setAttribute('text-anchor', 'middle');
-        txt.setAttribute('dominant-baseline', 'central');
+        txt.setAttribute('x', lx.toFixed(2)); txt.setAttribute('y', ly.toFixed(2));
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'central');
         txt.setAttribute('class', 'fortune-sector-label');
         txt.setAttribute('transform', `rotate(${midDeg + 90} ${lx.toFixed(2)} ${ly.toFixed(2)})`);
         txt.textContent = sec.label;
@@ -1175,13 +1452,9 @@
 
     document.getElementById('spinFortuneBtn').addEventListener('click', () => {
       if (busy) return; const bet = takeBet('fortune'); if (!bet) return; busy = true;
-      const count = FORTUNE_SECTORS.length;
-      const step = 360 / count;
-      const idx = Math.floor(Math.random() * count);
-      const targetOffset = (-idx * step + 360) % 360;
-      const currentMod = ((fortuneDeg % 360) + 360) % 360;
-      const delta = (targetOffset - currentMod + 360) % 360;
-      fortuneDeg += 720 + delta;
+      const count = FORTUNE_SECTORS.length, step = 360 / count, idx = Math.floor(Math.random() * count);
+      const targetOffset = (-idx * step + 360) % 360, currentMod = ((fortuneDeg % 360) + 360) % 360;
+      fortuneDeg += 720 + ((targetOffset - currentMod + 360) % 360);
       document.getElementById('fortuneWheelEl').style.transform = `rotate(${fortuneDeg}deg)`;
       setTimeout(() => {
         const s = FORTUNE_SECTORS[idx]; document.getElementById('fortuneLabel').textContent = s.label;
@@ -1284,7 +1557,15 @@
     document.querySelectorAll('.back-btn').forEach(b => b.addEventListener('click', () => showScreen('lobbyScreen')));
     document.getElementById('goLobbyBtn').addEventListener('click', () => showScreen('lobbyScreen'));
     document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
-    document.getElementById('adminBtn').addEventListener('click', () => { showScreen('adminScreen'); loadAdminPlayers(); });
+    document.getElementById('adminBtn').addEventListener('click', () => {
+      showScreen('adminScreen');
+      switchAdminTab('payouts');
+      subscribeAdminPayouts();
+    });
+    document.getElementById('adminTabPayouts').addEventListener('click', () => switchAdminTab('payouts'));
+    document.getElementById('adminTabPlayers').addEventListener('click', () => switchAdminTab('players'));
+    document.getElementById('adminReqFilter').addEventListener('change', renderAdminRequests);
+    document.getElementById('adminReqRefreshBtn').addEventListener('click', subscribeAdminPayouts);
     document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminPlayers);
     document.getElementById('adminSearchInput').addEventListener('input', renderAdminTable);
     document.getElementById('adminOnlyMilestonesBtn').addEventListener('click', (e) => {
