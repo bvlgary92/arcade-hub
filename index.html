@@ -196,10 +196,21 @@
     .paytable { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
 
     .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 16px; }
-    .wheel-pointer { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); margin-bottom: -10px; z-index: 2; }
-    .wheel { width: 190px; height: 190px; border-radius: 50%; border: 6px solid var(--gold); background: conic-gradient(#2ec4b6 0deg 10deg, #e63946 10deg 28deg, #1b1b26 28deg 46deg, #e63946 46deg 64deg, #1b1b26 64deg 82deg, #e63946 82deg 100deg, #1b1b26 100deg 118deg, #e63946 118deg 136deg, #1b1b26 136deg 154deg, #e63946 154deg 172deg, #1b1b26 172deg 190deg, #e63946 190deg 208deg, #1b1b26 208deg 226deg, #e63946 226deg 244deg, #1b1b26 244deg 262deg, #e63946 262deg 280deg, #1b1b26 280deg 298deg, #e63946 298deg 316deg, #1b1b26 316deg 334deg, #e63946 334deg 352deg, #1b1b26 352deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 2.2s cubic-bezier(0.14, 0.85, 0.22, 1); }
-    .fortune-wheel { background: conic-gradient(#f5b700 0deg 72deg, #2ec4b6 72deg 144deg, #e63946 144deg 216deg, #6c5ce7 216deg 288deg, #2d3436 288deg 360deg); }
-    .wheel-center { width: 68px; height: 68px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
+    .wheel-pointer { width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid var(--gold); margin-bottom: -12px; z-index: 2; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5)); }
+
+    .roulette-svg-wrap { position: relative; width: min(320px, 84vw); height: min(320px, 84vw); display: flex; align-items: center; justify-content: center; }
+    .roulette-svg { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); transition: transform 2.6s cubic-bezier(0.12, 0.85, 0.2, 1); overflow: visible; }
+    .roulette-num-label { font-size: 10.5px; font-weight: 900; fill: #fff; pointer-events: none; }
+    .roulette-hub { position: absolute; width: 74px; height: 74px; border-radius: 50%; background: var(--panel); border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; color: var(--gold); pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+    .roulette-hub.red { background: #9e1b2b; color: #fff; }
+    .roulette-hub.black { background: #171622; color: #fff; }
+    .roulette-hub.zero { background: #147a6c; color: #fff; }
+
+    .fortune-svg-wrap { position: relative; width: 224px; height: 224px; display: flex; align-items: center; justify-content: center; }
+    .fortune-svg { width: 224px; height: 224px; border-radius: 50%; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); transition: transform 2.2s cubic-bezier(0.14, 0.85, 0.22, 1); overflow: visible; }
+    .fortune-sector-label { font-size: 17px; font-weight: 900; fill: #fff; paint-order: stroke; stroke: rgba(18, 15, 29, 0.72); stroke-width: 3.2px; pointer-events: none; }
+    .fortune-hub { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: var(--panel); border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: var(--gold); pointer-events: none; }
+
     .bets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px; }
     .choice-btn.active { outline: 2px solid var(--gold); background: #362d5e; }
 
@@ -333,7 +344,7 @@
           <div class="panel-head"><h2>🎡 Рулетка</h2><button class="btn small back-btn" type="button">← Меню</button></div>
           <div class="game-rules">
             <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
-            <div class="rules-body">Выбери ставку и исход (цвет, чётность или 0), затем нажми «Сделать ставку».
+            <div class="rules-body">Выбери ставку и исход (цвет, чётность или 0), затем нажми «Сделать ставку». На колесе подписаны все числа 0–36 в европейском порядке.
               <ul>
                 <li><strong>Красное / Чёрное / Чёт / Нечёт</strong> — x2 (на 0 не играют).</li>
                 <li><strong>Зеро (0)</strong> — редкий исход с выплатой x14.</li>
@@ -341,7 +352,13 @@
             </div>
           </div>
           <div class="bet-row" data-game="roulette"></div>
-          <div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheelEl"><div class="wheel-center" id="wheelNum">0</div></div></div>
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="roulette-svg-wrap">
+              <svg class="roulette-svg" id="wheelEl" viewBox="-160 -160 320 320" aria-label="Рулетка 0–36"></svg>
+              <div class="roulette-hub zero" id="wheelNum">0</div>
+            </div>
+          </div>
           <div class="bets-grid" id="rouletteChoices"><button class="btn choice-btn active" type="button" data-bet="red">🔴 Красное (x2)</button><button class="btn choice-btn" type="button" data-bet="black">⚫ Чёрное (x2)</button><button class="btn choice-btn" type="button" data-bet="even">Чёт (x2)</button><button class="btn choice-btn" type="button" data-bet="odd">Нечёт (x2)</button><button class="btn choice-btn" type="button" data-bet="zero">🟢 Зеро (x14)</button></div>
           <div class="status-box" id="rouletteStatus">Выбери исход и запускай колесо</div>
           <div class="actions-center"><button class="btn gold" id="spinRouletteBtn" type="button">Сделать ставку</button></div>
@@ -407,11 +424,17 @@
           <div class="panel-head"><h2>🎯 Колесо фортуны</h2><button class="btn small back-btn" type="button">← Меню</button></div>
           <div class="game-rules">
             <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
-            <div class="rules-body">Выбери ставку и крути колесо. Выплата равна ставке, умноженной на выпавший сектор: <strong>x0</strong>, <strong>x1.5</strong>, <strong>x2</strong>, <strong>x3</strong> или <strong>x5</strong>.</div>
+            <div class="rules-body">Выбери ставку и крути колесо. Выплата равна ставке, умноженной на сектор под верхним указателем: <strong>x0</strong>, <strong>x1.5</strong>, <strong>x2</strong>, <strong>x3</strong> или <strong>x5</strong>.</div>
           </div>
           <div class="bet-row" data-game="fortune"></div>
-          <div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel fortune-wheel" id="fortuneWheelEl"><div class="wheel-center" id="fortuneLabel">x2</div></div></div>
-          <div class="status-box" id="fortuneStatus">Секторы: x0, x1.5, x2, x3, x5</div>
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="fortune-svg-wrap">
+              <svg class="fortune-svg" id="fortuneWheelEl" viewBox="-112 -112 224 224" aria-label="Колесо фортуны"></svg>
+              <div class="fortune-hub" id="fortuneLabel">x2</div>
+            </div>
+          </div>
+          <div class="status-box" id="fortuneStatus">Секторы: x5, x1.5, x2, x3, x0</div>
           <div class="actions-center"><button class="btn gold" id="spinFortuneBtn" type="button">Крутить колесо</button></div>
         </div>
       </section>
@@ -544,6 +567,7 @@
     const BETS = [25, 50, 100, 250];
     const SYMBOLS = ['🪓', '🍒', '🍋', '🔔', '⭐', '7️⃣'];
     const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+    const ROULETTE_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
     const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
     const SUITS = ['♠','♥','♦','♣'];
     const DAILY_BONUS = 250;
@@ -939,26 +963,91 @@
       }, 75);
     });
 
-    // 2. Рулетка
+    // 2. Рулетка (SVG 320x320 с числами 0-36)
     document.querySelectorAll('#rouletteChoices .choice-btn').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('#rouletteChoices .choice-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active'); rouletteChoice = btn.dataset.bet;
     }));
+
+    function renderRouletteWheel() {
+      const svg = document.getElementById('wheelEl');
+      const count = ROULETTE_ORDER.length;
+      const step = 360 / count;
+      const outerR = 152;
+      const innerR = 46;
+      const ns = 'http://www.w3.org/2000/svg';
+      svg.innerHTML = '';
+
+      const rim = document.createElementNS(ns, 'circle');
+      rim.setAttribute('r', '157');
+      rim.setAttribute('fill', '#141022');
+      rim.setAttribute('stroke', '#f5b700');
+      rim.setAttribute('stroke-width', '5');
+      svg.appendChild(rim);
+
+      ROULETTE_ORDER.forEach((num, i) => {
+        const startDeg = -90 + i * step - step / 2;
+        const endDeg = startDeg + step;
+        const sRad = (startDeg * Math.PI) / 180;
+        const eRad = (endDeg * Math.PI) / 180;
+
+        const x1o = Math.cos(sRad) * outerR, y1o = Math.sin(sRad) * outerR;
+        const x2o = Math.cos(eRad) * outerR, y2o = Math.sin(eRad) * outerR;
+        const x2i = Math.cos(eRad) * innerR, y2i = Math.sin(eRad) * innerR;
+        const x1i = Math.cos(sRad) * innerR, y1i = Math.sin(sRad) * innerR;
+
+        const fill = num === 0 ? '#147a6c' : (RED_NUMS.has(num) ? '#c92a3d' : '#1b1a29');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M ${x1i.toFixed(2)} ${y1i.toFixed(2)} L ${x1o.toFixed(2)} ${y1o.toFixed(2)} A ${outerR} ${outerR} 0 0 1 ${x2o.toFixed(2)} ${y2o.toFixed(2)} L ${x2i.toFixed(2)} ${y2i.toFixed(2)} A ${innerR} ${innerR} 0 0 0 ${x1i.toFixed(2)} ${y1i.toFixed(2)} Z`);
+        path.setAttribute('fill', fill);
+        path.setAttribute('stroke', 'rgba(245,183,0,0.55)');
+        path.setAttribute('stroke-width', '1');
+        svg.appendChild(path);
+
+        const midDeg = -90 + i * step;
+        const mRad = (midDeg * Math.PI) / 180;
+        const labelR = 132;
+        const lx = Math.cos(mRad) * labelR;
+        const ly = Math.sin(mRad) * labelR;
+
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', lx.toFixed(2));
+        txt.setAttribute('y', ly.toFixed(2));
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('dominant-baseline', 'central');
+        txt.setAttribute('class', 'roulette-num-label');
+        txt.setAttribute('transform', `rotate(${midDeg + 90} ${lx.toFixed(2)} ${ly.toFixed(2)})`);
+        txt.textContent = String(num);
+        svg.appendChild(txt);
+      });
+    }
+    renderRouletteWheel();
+
     document.getElementById('spinRouletteBtn').addEventListener('click', () => {
       if (busy) return; const bet = takeBet('roulette'); if (!bet) return; busy = true;
-      const num = Math.floor(Math.random() * 37); wheelDeg += 720 + Math.floor(Math.random() * 360);
+      const count = ROULETTE_ORDER.length;
+      const step = 360 / count;
+      const idx = Math.floor(Math.random() * count);
+      const num = ROULETTE_ORDER[idx];
+      const targetOffset = (-idx * step + 360) % 360;
+      const currentMod = ((wheelDeg % 360) + 360) % 360;
+      const delta = (targetOffset - currentMod + 360) % 360;
+      wheelDeg += 1080 + delta;
       document.getElementById('wheelEl').style.transform = `rotate(${wheelDeg}deg)`;
       setTimeout(() => {
-        document.getElementById('wheelNum').textContent = num;
+        const hub = document.getElementById('wheelNum');
         const isZero = num === 0, isRed = !isZero && RED_NUMS.has(num), isEven = !isZero && num % 2 === 0;
+        hub.textContent = num;
+        hub.className = 'roulette-hub ' + (isZero ? 'zero' : (isRed ? 'red' : 'black'));
         let mult = 0;
         if (rouletteChoice==='zero' && isZero) mult = 14; else if (rouletteChoice==='red' && isRed) mult = 2;
         else if (rouletteChoice==='black' && !isZero && !isRed) mult = 2; else if (rouletteChoice==='even' && isEven) mult = 2;
         else if (rouletteChoice==='odd' && !isZero && !isEven) mult = 2;
         const win = recordGameResult(bet, mult);
-        document.getElementById('rouletteStatus').textContent = win > 0 ? `Выпало ${num} — выигрыш ${win}!` : `Выпало ${num} — мимо.`;
+        const colorName = isZero ? 'зелёное' : (isRed ? 'красное' : 'чёрное');
+        document.getElementById('rouletteStatus').textContent = win > 0 ? `Выпало ${num} (${colorName}) — выигрыш ${win}!` : `Выпало ${num} (${colorName}) — мимо.`;
         busy = false;
-      }, 2250);
+      }, 2650);
     });
 
     // 3. Кости
@@ -1025,11 +1114,74 @@
       if (d>21 || p>d) endBj(`Победа ${p}:${d}! +${bjBet*2}`, 2); else if (p===d) endBj(`Ничья ${p}:${d}.`, 1); else endBj(`Дилер выиграл ${d}:${p}.`, 0);
     });
 
-    // 6. Колесо фортуны
-    const FORTUNE_SECTORS = [{ label: 'x5', mult: 5 }, { label: 'x1.5', mult: 1.5 }, { label: 'x2', mult: 2 }, { label: 'x3', mult: 3 }, { label: 'x0', mult: 0 }];
+    // 6. Колесо фортуны (SVG с подписями секторов)
+    const FORTUNE_SECTORS = [
+      { label: 'x5', mult: 5, color: '#e09f00' },
+      { label: 'x1.5', mult: 1.5, color: '#1b9aaa' },
+      { label: 'x2', mult: 2, color: '#c92a3d' },
+      { label: 'x3', mult: 3, color: '#5b4ad6' },
+      { label: 'x0', mult: 0, color: '#34314a' }
+    ];
+    function renderFortuneWheel() {
+      const svg = document.getElementById('fortuneWheelEl');
+      const count = FORTUNE_SECTORS.length;
+      const step = 360 / count;
+      const r = 104;
+      const ns = 'http://www.w3.org/2000/svg';
+      svg.innerHTML = '';
+
+      const rim = document.createElementNS(ns, 'circle');
+      rim.setAttribute('r', '109');
+      rim.setAttribute('fill', 'none');
+      rim.setAttribute('stroke', '#f5b700');
+      rim.setAttribute('stroke-width', '5');
+      svg.appendChild(rim);
+
+      FORTUNE_SECTORS.forEach((sec, i) => {
+        const startDeg = -90 + i * step - step / 2;
+        const endDeg = startDeg + step;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = (endDeg * Math.PI) / 180;
+        const x1 = Math.cos(startRad) * r;
+        const y1 = Math.sin(startRad) * r;
+        const x2 = Math.cos(endRad) * r;
+        const y2 = Math.sin(endRad) * r;
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M 0 0 L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+        path.setAttribute('fill', sec.color);
+        path.setAttribute('stroke', '#f5b700');
+        path.setAttribute('stroke-width', '2');
+        svg.appendChild(path);
+
+        const midDeg = -90 + i * step;
+        const midRad = (midDeg * Math.PI) / 180;
+        const labelR = 72;
+        const lx = Math.cos(midRad) * labelR;
+        const ly = Math.sin(midRad) * labelR;
+
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', lx.toFixed(2));
+        txt.setAttribute('y', ly.toFixed(2));
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('dominant-baseline', 'central');
+        txt.setAttribute('class', 'fortune-sector-label');
+        txt.setAttribute('transform', `rotate(${midDeg + 90} ${lx.toFixed(2)} ${ly.toFixed(2)})`);
+        txt.textContent = sec.label;
+        svg.appendChild(txt);
+      });
+    }
+    renderFortuneWheel();
+
     document.getElementById('spinFortuneBtn').addEventListener('click', () => {
       if (busy) return; const bet = takeBet('fortune'); if (!bet) return; busy = true;
-      const idx = Math.floor(Math.random()*FORTUNE_SECTORS.length); fortuneDeg += 720 + idx * 72;
+      const count = FORTUNE_SECTORS.length;
+      const step = 360 / count;
+      const idx = Math.floor(Math.random() * count);
+      const targetOffset = (-idx * step + 360) % 360;
+      const currentMod = ((fortuneDeg % 360) + 360) % 360;
+      const delta = (targetOffset - currentMod + 360) % 360;
+      fortuneDeg += 720 + delta;
       document.getElementById('fortuneWheelEl').style.transform = `rotate(${fortuneDeg}deg)`;
       setTimeout(() => {
         const s = FORTUNE_SECTORS[idx]; document.getElementById('fortuneLabel').textContent = s.label;
