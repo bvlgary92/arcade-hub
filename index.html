@@ -72,7 +72,6 @@
     .btn.green { background: var(--green); color: #0b1e1c; border-color: var(--green); }
     .btn.small { padding: 5px 9px; font-size: 12px; }
 
-    /* Макет с боковой панелью */
     .page-layout {
       max-width: 1240px;
       margin: 0 auto;
@@ -82,50 +81,17 @@
       gap: 18px;
       align-items: start;
     }
-    .page-layout.auth-layout {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 460px;
-    }
+    .page-layout.auth-layout { grid-template-columns: minmax(0, 1fr); max-width: 460px; }
 
     .container { min-width: 0; }
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Боковая панель (аналитика + реклама) */
-    .sidebar {
-      position: sticky;
-      top: 70px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .side-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .side-title {
-      margin: 0 0 12px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-box {
-      background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-      padding: 10px 6px;
-      text-align: center;
-    }
+    .sidebar { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 14px; }
+    .side-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .side-title { margin: 0 0 12px; font-size: 14px; font-weight: 800; color: var(--gold); display: flex; align-items: center; justify-content: space-between; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--panel-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 6px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--text); }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
@@ -142,15 +108,7 @@
       padding: 16px;
       gap: 6px;
     }
-    .ad-badge {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-      background: var(--panel-2);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
+    .ad-badge { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); background: var(--panel-2); padding: 2px 8px; border-radius: 999px; }
     .ad-text { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
     @media (max-width: 960px) {
@@ -159,14 +117,7 @@
       .ad-slot { min-height: 110px; }
     }
 
-    .auth-card {
-      margin: 24px auto;
-      background: var(--panel);
-      border: 1px solid var(--gold);
-      border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
+    .auth-card { margin: 24px auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 18px; padding: 24px 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
     .auth-card h1 { margin: 0 0 6px; font-size: 24px; text-align: center; color: var(--gold); }
     .auth-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); text-align: center; }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
@@ -175,6 +126,7 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
     .field input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 15px; outline: none; }
+    .field input:focus { border-color: var(--gold); }
     .auth-error { min-height: 18px; font-size: 12px; color: #ff6b6b; margin-bottom: 10px; text-align: center; font-weight: 700; }
 
     .hero { text-align: center; margin-bottom: 20px; }
@@ -182,26 +134,14 @@
     .hero p { margin: 0; color: var(--muted); font-size: 14px; }
 
     .lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; }
-    .game-card {
-      background: linear-gradient(160deg, var(--panel-2), var(--panel));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      text-align: left;
-      color: inherit;
-    }
+    .game-card { background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; cursor: pointer; text-align: left; color: inherit; }
     .game-card:hover { border-color: var(--gold); transform: translateY(-2px); }
     .game-icon { font-size: 30px; }
     .game-title { font-size: 18px; font-weight: 800; }
     .game-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 660px; margin: 0 auto; }
-    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 780px; margin: 0 auto; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .panel-head h2 { margin: 0; font-size: 21px; }
 
     .bet-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
@@ -214,21 +154,8 @@
 
     .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 16px; }
     .wheel-pointer { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); margin-bottom: -10px; z-index: 2; }
-    .wheel {
-      width: 190px; height: 190px; border-radius: 50%; border: 6px solid var(--gold);
-      background: conic-gradient(
-        #2ec4b6 0deg 10deg, #e63946 10deg 28deg, #1b1b26 28deg 46deg, #e63946 46deg 64deg, #1b1b26 64deg 82deg,
-        #e63946 82deg 100deg, #1b1b26 100deg 118deg, #e63946 118deg 136deg, #1b1b26 136deg 154deg,
-        #e63946 154deg 172deg, #1b1b26 172deg 190deg, #e63946 190deg 208deg, #1b1b26 208deg 226deg,
-        #e63946 226deg 244deg, #1b1b26 244deg 262deg, #e63946 262deg 280deg, #1b1b26 280deg 298deg,
-        #e63946 298deg 316deg, #1b1b26 316deg 334deg, #e63946 334deg 352deg, #1b1b26 352deg 360deg
-      );
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 2.2s cubic-bezier(0.14, 0.85, 0.22, 1);
-    }
-    .fortune-wheel {
-      background: conic-gradient(#f5b700 0deg 72deg, #2ec4b6 72deg 144deg, #e63946 144deg 216deg, #6c5ce7 216deg 288deg, #2d3436 288deg 360deg);
-    }
+    .wheel { width: 190px; height: 190px; border-radius: 50%; border: 6px solid var(--gold); background: conic-gradient(#2ec4b6 0deg 10deg, #e63946 10deg 28deg, #1b1b26 28deg 46deg, #e63946 46deg 64deg, #1b1b26 64deg 82deg, #e63946 82deg 100deg, #1b1b26 100deg 118deg, #e63946 118deg 136deg, #1b1b26 136deg 154deg, #e63946 154deg 172deg, #1b1b26 172deg 190deg, #e63946 190deg 208deg, #1b1b26 208deg 226deg, #e63946 226deg 244deg, #1b1b26 244deg 262deg, #e63946 262deg 280deg, #1b1b26 280deg 298deg, #e63946 298deg 316deg, #1b1b26 316deg 334deg, #e63946 334deg 352deg, #1b1b26 352deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 2.2s cubic-bezier(0.14, 0.85, 0.22, 1); }
+    .fortune-wheel { background: conic-gradient(#f5b700 0deg 72deg, #2ec4b6 72deg 144deg, #e63946 144deg 216deg, #6c5ce7 216deg 288deg, #2d3436 288deg 360deg); }
     .wheel-center { width: 68px; height: 68px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
     .bets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px; }
     .choice-btn.active { outline: 2px solid var(--gold); background: #362d5e; }
@@ -271,6 +198,18 @@
     .lb-rank { width: 28px; color: var(--gold); font-weight: 900; }
     .lb-meta { font-size: 12px; color: var(--muted); }
     .lb-score { color: var(--gold); font-weight: 900; white-space: nowrap; }
+
+    /* Админка */
+    .admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .admin-toolbar input { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 13px; }
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .admin-table th, .admin-table td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: middle; }
+    .admin-table th { color: var(--gold); font-size: 12px; }
+    .milestone-tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(245, 183, 0, 0.18); color: var(--gold); border: 1px solid var(--gold); }
+    .gift-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .gift-input { width: 78px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 12px; }
+    .toast-banner { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: var(--panel-2); border: 1px solid var(--gold); color: var(--text); padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 13px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none; }
   </style>
 </head>
 <body>
@@ -283,6 +222,7 @@
       <button class="btn small green" id="dailyBtn" type="button">🎁 Бонус</button>
       <button class="btn small gold" id="refillBtn" type="button" style="display:none;">+500</button>
       <button class="btn small" id="leaderboardBtn" type="button">🏆 Рейтинг</button>
+      <button class="btn small gold" id="adminBtn" type="button" style="display:none;">🛡️ Админка</button>
       <button class="btn small" id="soundBtn" type="button">🔊</button>
       <button class="btn small" id="logoutBtn" type="button">Выйти</button>
     </div>
@@ -336,6 +276,37 @@
       <section id="minesScreen" class="screen"><div class="panel"><div class="panel-head"><h2>💣 Сапёр</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="mines"></div><div class="mines-grid" id="minesGrid"></div><div class="status-box" id="minesStatus">Начни раунд: 3 мины на поле 4×4</div><div class="actions-center"><button class="btn gold" id="minesStartBtn" type="button">Новый раунд</button><button class="btn green" id="minesCashBtn" type="button" disabled>Забрать</button></div></div></section>
       <section id="pokerScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🂱 Видеопокер</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="poker"></div><div class="poker-hand" id="pokerHand"></div><div class="status-box" id="pokerStatus">Нажми «Сдать», затем отметь карты HOLD</div><div class="actions-center"><button class="btn gold" id="pokerDealBtn" type="button">Сдать</button><button class="btn green" id="pokerDrawBtn" type="button" disabled>Заменить</button></div><div class="paytable"><span>Каре → x15</span><span>Флэш → x6</span><span>Стрит → x4</span><span>Тройка → x3</span><span>Пара → x1.5</span></div></div></section>
       <section id="leaderboardScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🏆 Рейтинг игроков</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="lb-list" id="lbList"><div class="status-box">Загрузка рейтинга...</div></div></div></section>
+
+      <!-- Кабинет администратора -->
+      <section id="adminScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>🛡️ Кабинет администратора</h2>
+            <button class="btn small back-btn" type="button">← Меню</button>
+          </div>
+          <div class="admin-toolbar">
+            <input id="adminSearchInput" type="text" placeholder="Поиск игрока по имени..." />
+            <button class="btn small" id="adminOnlyMilestonesBtn" type="button">Только 10 000+ 🪙</button>
+            <button class="btn small gold" id="adminRefreshBtn" type="button">↻ Обновить</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Игрок</th>
+                  <th>Фишки</th>
+                  <th>Побед</th>
+                  <th>Статус</th>
+                  <th>Выдать подарок</th>
+                </tr>
+              </thead>
+              <tbody id="adminPlayersBody">
+                <tr><td colspan="5">Загрузка списка игроков...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
 
     <aside class="sidebar" id="sidebar" style="display:none;">
@@ -358,10 +329,12 @@
     </aside>
   </div>
 
+  <div class="toast-banner" id="toastBanner"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, get, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAan9NFUFiMWFzFr-wEv4glZCiuXxUmdOU",
@@ -384,29 +357,36 @@
     const SUITS = ['♠','♥','♦','♣'];
     const DAILY_BONUS = 250;
     const DAY_MS = 24 * 60 * 60 * 1000;
+    const GIFT_MILESTONE = 10000;
 
-    let authMode = 'login', currentUser = null, currentNick = 'Игрок';
+    let authMode = 'login', currentUser = null, currentNick = 'Игрок', isAdmin = false;
     let balance = 1000, wins = 0, gamesPlayed = 0, lastDailyAt = 0;
     let soundOn = true, audioCtx = null, busy = false;
     const selectedBet = { slots: 50, roulette: 50, dice: 50, coin: 50, blackjack: 50, fortune: 50, crash: 50, mines: 50, poker: 50 };
     let rouletteChoice = 'red', diceChoice = 'low', coinChoice = 'heads', wheelDeg = 0, fortuneDeg = 0;
+    let adminPlayersCache = [], adminOnlyMilestones = false, giftUnsub = null;
 
     const toFakeEmail = (login) => `${login.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@arcade.local`;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
 
     function getPeriodKeys(now = new Date()) {
       const y = now.getUTCFullYear();
       const m = String(now.getUTCMonth() + 1).padStart(2, '0');
       const d = String(now.getUTCDate()).padStart(2, '0');
-      const dayKey = `${y}-${m}-${d}`;
-      const monthKey = `${y}-${m}`;
-
+      const dayKey = `${y}-${m}-${d}`, monthKey = `${y}-${m}`;
       const temp = new Date(Date.UTC(y, now.getUTCMonth(), now.getUTCDate()));
       const dayNum = temp.getUTCDay() || 7;
       temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
       const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
       const weekNo = Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
-      const weekKey = `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
-      return { dayKey, weekKey, monthKey };
+      return { dayKey, weekKey: `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`, monthKey };
     }
 
     function subscribeAnalytics() {
@@ -427,6 +407,30 @@
       ]).catch(() => {});
     }
 
+    function subscribeGifts(uid) {
+      if (giftUnsub) giftUnsub();
+      const gRef = ref(db, `arcade_gifts/${uid}`);
+      giftUnsub = onValue(gRef, async (snap) => {
+        if (!snap.exists()) return;
+        const gifts = snap.val();
+        let total = 0;
+        const titles = [];
+        for (const [giftId, g] of Object.entries(gifts)) {
+          const amt = Number(g.amount) || 0;
+          if (amt > 0) {
+            total += amt;
+            titles.push(g.title || `+${amt}`);
+          }
+          await remove(ref(db, `arcade_gifts/${uid}/${giftId}`)).catch(() => {});
+        }
+        if (total > 0) {
+          setBalanceDirect(balance + total);
+          beep(880, 0.2, 'triangle');
+          showToast(`🎁 Подарок от администратора: +${total} 🪙 (${titles.join(', ')})`);
+        }
+      });
+    }
+
     function beep(freq, dur = 0.08, type = 'sine') {
       if (!soundOn) return;
       try {
@@ -439,6 +443,7 @@
     }
 
     function showScreen(id) {
+      if (id === 'adminScreen' && !isAdmin) return;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
     }
@@ -446,6 +451,7 @@
     function updateHud() {
       document.getElementById('balanceValue').textContent = balance;
       document.getElementById('statsLabel').textContent = `Побед: ${wins} / ${gamesPlayed}`;
+      document.getElementById('adminBtn').style.display = isAdmin ? 'inline-flex' : 'none';
       document.getElementById('refillBtn').style.display = balance < 100 ? 'inline-flex' : 'none';
       const leftMs = Math.max(0, lastDailyAt + DAY_MS - Date.now());
       const dailyBtn = document.getElementById('dailyBtn');
@@ -484,12 +490,13 @@
       if (snap.exists()) {
         const d = snap.val();
         currentNick = d.name || 'Игрок';
+        isAdmin = d.role === 'admin';
         balance = typeof d.balance === 'number' ? d.balance : 1000;
         wins = Number(d.wins) || 0; gamesPlayed = Number(d.gamesPlayed) || 0; lastDailyAt = Number(d.lastDailyAt) || 0;
       } else {
         currentNick = (preferredNick || '').trim() || (user.email || 'player').split('@')[0];
-        balance = 1000; wins = 0; gamesPlayed = 0; lastDailyAt = 0;
-        await set(pRef, { name: currentNick, balance, wins, gamesPlayed, lastDailyAt, updatedAt: Date.now() });
+        isAdmin = false; balance = 1000; wins = 0; gamesPlayed = 0; lastDailyAt = 0;
+        await set(pRef, { name: currentNick, role: 'user', balance, wins, gamesPlayed, lastDailyAt, updatedAt: Date.now() });
       }
       document.getElementById('userNameLabel').textContent = currentNick;
       updateHud();
@@ -531,11 +538,14 @@
         await loadOrCreateProfile(user);
         await trackUniqueVisit(user.uid);
         subscribeAnalytics();
+        subscribeGifts(user.uid);
         document.getElementById('topbar').style.display = 'flex';
         document.getElementById('sidebar').style.display = 'flex';
         layout.classList.remove('auth-layout');
         showScreen('lobbyScreen');
       } else {
+        if (giftUnsub) { giftUnsub(); giftUnsub = null; }
+        isAdmin = false;
         document.getElementById('topbar').style.display = 'none';
         document.getElementById('sidebar').style.display = 'none';
         layout.classList.add('auth-layout');
@@ -546,10 +556,86 @@
     document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
     document.getElementById('dailyBtn').addEventListener('click', () => {
       if (Date.now() < lastDailyAt + DAY_MS) return;
-      lastDailyAt = Date.now();
-      setBalanceDirect(balance + DAILY_BONUS);
-      beep(780, 0.16, 'triangle');
+      lastDailyAt = Date.now(); setBalanceDirect(balance + DAILY_BONUS); beep(780, 0.16, 'triangle');
     });
+
+    // Админка: загрузка и выдача подарков
+    async function loadAdminPlayers() {
+      if (!isAdmin) return;
+      const tbody = document.getElementById('adminPlayersBody');
+      tbody.innerHTML = '<tr><td colspan="5">Загрузка...</td></tr>';
+      try {
+        const snap = await get(ref(db, 'arcade_players'));
+        const rows = [];
+        if (snap.exists()) {
+          for (const [uid, p] of Object.entries(snap.val())) {
+            rows.push({ uid, name: p.name || 'Игрок', balance: Number(p.balance) || 0, wins: Number(p.wins) || 0, gamesPlayed: Number(p.gamesPlayed) || 0, role: p.role || 'user' });
+          }
+        }
+        rows.sort((a, b) => b.balance - a.balance);
+        adminPlayersCache = rows;
+        renderAdminTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5">Ошибка: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderAdminTable() {
+      const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('adminPlayersBody');
+      const filtered = adminPlayersCache.filter(p => {
+        if (adminOnlyMilestones && p.balance < GIFT_MILESTONE) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.uid.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Игроки не найдены.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      filtered.forEach(p => {
+        const tr = document.createElement('tr');
+        const reached = p.balance >= GIFT_MILESTONE;
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong><div class="lb-meta">${p.role === 'admin' ? '🛡️ админ' : p.uid.slice(0, 8)}</div></td>
+          <td><strong>${p.balance}</strong> 🪙</td>
+          <td>${p.wins} / ${p.gamesPlayed}</td>
+          <td>${reached ? '<span class="milestone-tag">10 000+</span>' : '<span class="lb-meta">игрок</span>'}</td>
+          <td>
+            <div class="gift-actions">
+              <button class="btn small gold" data-gift="1000">+1k</button>
+              <button class="btn small green" data-gift="2500">+2.5k</button>
+              <input class="gift-input" type="number" min="1" max="100000" value="5000" />
+              <button class="btn small" data-gift="custom">Подарить</button>
+            </div>
+          </td>
+        `;
+        const input = tr.querySelector('.gift-input');
+        tr.querySelectorAll('button[data-gift]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.gift;
+            const amount = mode === 'custom' ? Number(input.value) : Number(mode);
+            sendGiftToPlayer(p.uid, p.name, amount, reached ? 'Награда за 10 000+ фишек' : 'Подарок от админа');
+          });
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function sendGiftToPlayer(uid, name, amount, title) {
+      if (!isAdmin || !Number.isFinite(amount) || amount <= 0) return;
+      try {
+        await push(ref(db, `arcade_gifts/${uid}`), {
+          amount: Math.round(amount),
+          title,
+          fromUid: currentUser.uid,
+          sentAt: Date.now()
+        });
+        showToast(`🎁 Подарок +${Math.round(amount)} 🪙 отправлен игроку ${name}`);
+      } catch (err) {
+        showToast(`Ошибка отправки подарка: ${err.message}`);
+      }
+    }
 
     async function openLeaderboard() {
       showScreen('leaderboardScreen');
@@ -809,6 +895,14 @@
     document.querySelectorAll('.back-btn').forEach(b => b.addEventListener('click', () => showScreen('lobbyScreen')));
     document.getElementById('goLobbyBtn').addEventListener('click', () => showScreen('lobbyScreen'));
     document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+    document.getElementById('adminBtn').addEventListener('click', () => { showScreen('adminScreen'); loadAdminPlayers(); });
+    document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminPlayers);
+    document.getElementById('adminSearchInput').addEventListener('input', renderAdminTable);
+    document.getElementById('adminOnlyMilestonesBtn').addEventListener('click', (e) => {
+      adminOnlyMilestones = !adminOnlyMilestones;
+      e.currentTarget.classList.toggle('gold', adminOnlyMilestones);
+      renderAdminTable();
+    });
     document.getElementById('refillBtn').addEventListener('click', () => { setBalanceDirect(balance + 500); beep(660, 0.12, 'triangle'); });
     document.getElementById('soundBtn').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇'; });
 
