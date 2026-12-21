@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14111f" />
+  <title>Arcade Hub — Мини-игры</title>
+  <style>
+    :root {
+      --bg: #120f1d;
+      --panel: #1d1830;
+      --panel-2: #262040;
+      --text: #f5f3ff;
+      --muted: #a89fd0;
+      --gold: #f5b700;
+      --red: #e63946;
+      --green: #2ec4b6;
+      --border: rgba(245, 183, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #281c47 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(18, 15, 29, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      cursor: pointer;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .balance-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); background: #332b56; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.gold { background: var(--gold); color: #191304; border-color: var(--gold); }
+    .btn.red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn.small { padding: 6px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 38px); }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: linear-gradient(160deg, var(--panel-2), var(--panel));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+    }
+    .game-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .game-icon { font-size: 32px; }
+    .game-title { font-size: 19px; font-weight: 800; }
+    .game-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .panel-head h2 { margin: 0; font-size: 22px; }
+
+    .bet-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .bet-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bet-chip.active { background: var(--gold); color: #191304; border-color: var(--gold); }
+
+    /* Слоты */
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: #0d0a16;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .reel {
+      background: #1b152d;
+      border-radius: 10px;
+      padding: 18px 6px;
+      font-size: clamp(34px, 9vw, 54px);
+      line-height: 1;
+      user-select: none;
+    }
+    .paytable {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Рулетка */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .wheel-pointer {
+      width: 0; height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 18px solid var(--gold);
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+    .wheel {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 6px solid var(--gold);
+      background: conic-gradient(
+        #2ec4b6 0deg 10deg,
+        #e63946 10deg 28deg, #1b1b26 28deg 46deg,
+        #e63946 46deg 64deg, #1b1b26 64deg 82deg,
+        #e63946 82deg 100deg, #1b1b26 100deg 118deg,
+        #e63946 118deg 136deg, #1b1b26 136deg 154deg,
+        #e63946 154deg 172deg, #1b1b26 172deg 190deg,
+        #e63946 190deg 208deg, #1b1b26 208deg 226deg,
+        #e63946 226deg 244deg, #1b1b26 244deg 262deg,
+        #e63946 262deg 280deg, #1b1b26 280deg 298deg,
+        #e63946 298deg 316deg, #1b1b26 316deg 334deg,
+        #e63946 334deg 352deg, #1b1b26 352deg 360deg
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 2.2s cubic-bezier(0.14, 0.85, 0.22, 1);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .wheel-center {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+    }
+    .bets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .choice-btn.active { outline: 2px solid var(--gold); background: #362d5e; }
+
+    /* Кости */
+    .dice-stage {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 14px 0 18px;
+    }
+    .die {
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      background: #fff;
+      color: #161324;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 900;
+      box-shadow: 0 8px 0 #b8b2d8;
+    }
+
+    .status-box {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .actions-center { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="goLobbyBtn">🎰 ARCADE HUB</div>
+    <div class="hud-right">
+      <div class="balance-pill">Фишки: <span id="balanceValue">1000</span></div>
+      <button class="btn small gold" id="refillBtn" type="button" style="display:none;">+500 бонус</button>
+      <button class="btn small" id="soundBtn" type="button">🔊</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="lobbyScreen" class="screen active">
+      <div class="hero">
+        <h1>Мини-игры на фишки</h1>
+        <p>Тестовая сборка для проверки интерфейса и механик</p>
+      </div>
+      <div class="lobby-grid">
+        <button class="game-card" type="button" data-game="slots">
+          <div>
+            <div class="game-icon">🪓</div>
+            <div class="game-title">Три топора</div>
+            <div class="game-desc">Классический однорукий бандит: лови 777, топоры и комбо.</div>
+          </div>
+          <span class="btn small gold">Играть →</span>
+        </button>
+        <button class="game-card" type="button" data-game="roulette">
+          <div>
+            <div class="game-icon">🎡</div>
+            <div class="game-title">Рулетка</div>
+            <div class="game-desc">Ставки на красное, чёрное, чёт/нечёт или зеро (x14).</div>
+          </div>
+          <span class="btn small gold">Играть →</span>
+        </button>
+        <button class="game-card" type="button" data-game="dice">
+          <div>
+            <div class="game-icon">🎲</div>
+            <div class="game-title">Кости</div>
+            <div class="game-desc">Угадай сумму двух кубиков: меньше 7, ровно 7 или больше 7.</div>
+          </div>
+          <span class="btn small gold">Играть →</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="slotsScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🪓 Три топора</h2>
+          <button class="btn small back-btn" type="button">← Меню</button>
+        </div>
+        <div class="bet-row" data-game="slots"></div>
+        <div class="reels">
+          <div class="reel" id="reel0">🪓</div>
+          <div class="reel" id="reel1">🪓</div>
+          <div class="reel" id="reel2">🪓</div>
+        </div>
+        <div class="status-box" id="slotsStatus">Выбери ставку и крути барабаны</div>
+        <div class="actions-center">
+          <button class="btn gold" id="spinSlotsBtn" type="button">Крутить</button>
+        </div>
+        <div class="paytable">
+          <span>777 → x10</span>
+          <span>🪓🪓🪓 → x6</span>
+          <span>3 одинаковых → x4</span>
+          <span>2 одинаковых → x1.5</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="rouletteScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🎡 Рулетка</h2>
+          <button class="btn small back-btn" type="button">← Меню</button>
+        </div>
+        <div class="bet-row" data-game="roulette"></div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <div class="wheel" id="wheelEl">
+            <div class="wheel-center" id="wheelNum">0</div>
+          </div>
+        </div>
+        <div class="bets-grid" id="rouletteChoices">
+          <button class="btn choice-btn active" type="button" data-bet="red">🔴 Красное (x2)</button>
+          <button class="btn choice-btn" type="button" data-bet="black">⚫ Чёрное (x2)</button>
+          <button class="btn choice-btn" type="button" data-bet="even">Чёт (x2)</button>
+          <button class="btn choice-btn" type="button" data-bet="odd">Нечёт (x2)</button>
+          <button class="btn choice-btn" type="button" data-bet="zero">🟢 Зеро (x14)</button>
+        </div>
+        <div class="status-box" id="rouletteStatus">Выбери исход и запускай колесо</div>
+        <div class="actions-center">
+          <button class="btn gold" id="spinRouletteBtn" type="button">Сделать ставку</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="diceScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🎲 Кости</h2>
+          <button class="btn small back-btn" type="button">← Меню</button>
+        </div>
+        <div class="bet-row" data-game="dice"></div>
+        <div class="dice-stage">
+          <div class="die" id="dieA">4</div>
+          <div class="die" id="dieB">3</div>
+        </div>
+        <div class="bets-grid" id="diceChoices">
+          <button class="btn choice-btn active" type="button" data-pick="low">&lt; 7 (x2)</button>
+          <button class="btn choice-btn" type="button" data-pick="seven">= 7 (x4)</button>
+          <button class="btn choice-btn" type="button" data-pick="high">&gt; 7 (x2)</button>
+        </div>
+        <div class="status-box" id="diceStatus">Выбери прогноз и бросай кубики</div>
+        <div class="actions-center">
+          <button class="btn gold" id="rollDiceBtn" type="button">Бросить</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const BALANCE_KEY = 'arcade_hub_balance_v1';
+    const BETS = [25, 50, 100, 250];
+    const SYMBOLS = ['🪓', '🍒', '🍋', '🔔', '⭐', '7️⃣'];
+    const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+
+    let balance = (() => {
+      try { const v = Number(localStorage.getItem(BALANCE_KEY)); return Number.isFinite(v) && v >= 0 ? v : 1000; }
+      catch { return 1000; }
+    })();
+    let soundOn = true;
+    let audioCtx = null;
+    const selectedBet = { slots: 50, roulette: 50, dice: 50 };
+    let rouletteChoice = 'red';
+    let diceChoice = 'low';
+    let wheelDeg = 0;
+    let busy = false;
+
+    function beep(freq, dur = 0.08, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq; g.gain.value = 0.06;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function setBalance(next) {
+      balance = Math.max(0, Math.round(next));
+      try { localStorage.setItem(BALANCE_KEY, String(balance)); } catch {}
+      document.getElementById('balanceValue').textContent = balance;
+      document.getElementById('refillBtn').style.display = balance < 100 ? 'inline-flex' : 'none';
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function renderBetRows() {
+      document.querySelectorAll('.bet-row').forEach(row => {
+        const game = row.dataset.game;
+        row.innerHTML = '<span style="font-size:13px;color:var(--muted);">Ставка:</span>';
+        BETS.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bet-chip' + (selectedBet[game] === b ? ' active' : '');
+          btn.textContent = b;
+          btn.addEventListener('click', () => { selectedBet[game] = b; renderBetRows(); });
+          row.appendChild(btn);
+        });
+      });
+    }
+
+    function takeBet(game) {
+      const bet = selectedBet[game];
+      if (balance < bet) return null;
+      setBalance(balance - bet);
+      return bet;
+    }
+
+    // Слоты
+    document.getElementById('spinSlotsBtn').addEventListener('click', () => {
+      if (busy) return;
+      const bet = takeBet('slots');
+      if (!bet) { document.getElementById('slotsStatus').textContent = 'Не хватает фишек — нажми «+500 бонус».'; return; }
+      busy = true;
+      beep(420, 0.07, 'triangle');
+      const reels = [0, 1, 2].map(i => document.getElementById('reel' + i));
+      let ticks = 0;
+      const timer = setInterval(() => {
+        ticks++;
+        reels.forEach(r => { r.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; });
+        if (ticks >= 12) {
+          clearInterval(timer);
+          const res = [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+          res.forEach((sym, i) => { reels[i].textContent = sym; });
+          let mult = 0;
+          if (res[0] === res[1] && res[1] === res[2]) {
+            mult = res[0] === '7️⃣' ? 10 : (res[0] === '🪓' ? 6 : 4);
+          } else if (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) {
+            mult = 1.5;
+          }
+          const win = Math.round(bet * mult);
+          if (win > 0) {
+            setBalance(balance + win);
+            beep(740, 0.16, 'triangle');
+            document.getElementById('slotsStatus').textContent = `Выигрыш ${win} фишек! (${res.join(' ')})`;
+          } else {
+            beep(190, 0.12, 'sawtooth');
+            document.getElementById('slotsStatus').textContent = `Мимо (${res.join(' ')}). Попробуй ещё!`;
+          }
+          busy = false;
+        }
+      }, 75);
+    });
+
+    // Рулетка
+    document.querySelectorAll('#rouletteChoices .choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#rouletteChoices .choice-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        rouletteChoice = btn.dataset.bet;
+      });
+    });
+
+    document.getElementById('spinRouletteBtn').addEventListener('click', () => {
+      if (busy) return;
+      const bet = takeBet('roulette');
+      if (!bet) { document.getElementById('rouletteStatus').textContent = 'Не хватает фишек — нажми «+500 бонус».'; return; }
+      busy = true;
+      beep(360, 0.08, 'triangle');
+      const num = Math.floor(Math.random() * 37);
+      const extraSpin = 720 + Math.floor(Math.random() * 360);
+      wheelDeg += extraSpin;
+      const wheel = document.getElementById('wheelEl');
+      wheel.style.transform = `rotate(${wheelDeg}deg)`;
+
+      setTimeout(() => {
+        document.getElementById('wheelNum').textContent = num;
+        const isZero = num === 0;
+        const isRed = !isZero && RED_NUMS.has(num);
+        const isEven = !isZero && num % 2 === 0;
+        let mult = 0;
+        if (rouletteChoice === 'zero' && isZero) mult = 14;
+        else if (rouletteChoice === 'red' && isRed) mult = 2;
+        else if (rouletteChoice === 'black' && !isZero && !isRed) mult = 2;
+        else if (rouletteChoice === 'even' && isEven) mult = 2;
+        else if (rouletteChoice === 'odd' && !isZero && !isEven) mult = 2;
+
+        const colorLabel = isZero ? 'зелёное' : (isRed ? 'красное' : 'чёрное');
+        const win = Math.round(bet * mult);
+        if (win > 0) {
+          setBalance(balance + win);
+          beep(780, 0.16, 'triangle');
+          document.getElementById('rouletteStatus').textContent = `Выпало ${num} (${colorLabel}) — выигрыш ${win}!`;
+        } else {
+          beep(190, 0.12, 'sawtooth');
+          document.getElementById('rouletteStatus').textContent = `Выпало ${num} (${colorLabel}) — ставка не сыграла.`;
+        }
+        busy = false;
+      }, 2250);
+    });
+
+    // Кости
+    document.querySelectorAll('#diceChoices .choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#diceChoices .choice-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        diceChoice = btn.dataset.pick;
+      });
+    });
+
+    document.getElementById('rollDiceBtn').addEventListener('click', () => {
+      if (busy) return;
+      const bet = takeBet('dice');
+      if (!bet) { document.getElementById('diceStatus').textContent = 'Не хватает фишек — нажми «+500 бонус».'; return; }
+      busy = true;
+      beep(500, 0.06, 'square');
+      const a = 1 + Math.floor(Math.random() * 6);
+      const b = 1 + Math.floor(Math.random() * 6);
+      const sum = a + b;
+      document.getElementById('dieA').textContent = a;
+      document.getElementById('dieB').textContent = b;
+
+      let mult = 0;
+      if (diceChoice === 'low' && sum < 7) mult = 2;
+      else if (diceChoice === 'seven' && sum === 7) mult = 4;
+      else if (diceChoice === 'high' && sum > 7) mult = 2;
+
+      const win = Math.round(bet * mult);
+      if (win > 0) {
+        setBalance(balance + win);
+        beep(720, 0.15, 'triangle');
+        document.getElementById('diceStatus').textContent = `Сумма ${sum} (${a}+${b}) — выигрыш ${win}!`;
+      } else {
+        beep(200, 0.12, 'sawtooth');
+        document.getElementById('diceStatus').textContent = `Сумма ${sum} (${a}+${b}) — мимо.`;
+      }
+      busy = false;
+    });
+
+    // Навигация и настройки
+    document.querySelectorAll('.game-card').forEach(c => c.addEventListener('click', () => showScreen(c.dataset.game + 'Screen')));
+    document.querySelectorAll('.back-btn').forEach(b => b.addEventListener('click', () => showScreen('lobbyScreen')));
+    document.getElementById('goLobbyBtn').addEventListener('click', () => showScreen('lobbyScreen'));
+    document.getElementById('refillBtn').addEventListener('click', () => { setBalance(balance + 500); beep(660, 0.12, 'triangle'); });
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    });
+
+    renderBetRows();
+    setBalance(balance);
+  </script>
+</body>
+</html>
