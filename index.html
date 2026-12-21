@@ -72,13 +72,95 @@
     .btn.green { background: var(--green); color: #0b1e1c; border-color: var(--green); }
     .btn.small { padding: 5px 9px; font-size: 12px; }
 
-    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 52px; }
+    /* Макет с боковой панелью */
+    .page-layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 52px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 18px;
+      align-items: start;
+    }
+    .page-layout.auth-layout {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 460px;
+    }
+
+    .container { min-width: 0; }
     .screen { display: none; }
     .screen.active { display: block; }
 
+    /* Боковая панель (аналитика + реклама) */
+    .sidebar {
+      position: sticky;
+      top: 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .side-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .ad-slot {
+      min-height: 250px;
+      border: 1.5px dashed rgba(245, 183, 0, 0.45);
+      border-radius: 12px;
+      background: rgba(13, 10, 22, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 6px;
+    }
+    .ad-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      background: var(--panel-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .ad-text { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    @media (max-width: 960px) {
+      .page-layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: static; }
+      .ad-slot { min-height: 110px; }
+    }
+
     .auth-card {
-      max-width: 400px;
-      margin: 36px auto;
+      margin: 24px auto;
       background: var(--panel);
       border: 1px solid var(--gold);
       border-radius: 18px;
@@ -99,7 +181,7 @@
     .hero h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 38px); }
     .hero p { margin: 0; color: var(--muted); font-size: 14px; }
 
-    .lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 13px; }
+    .lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; }
     .game-card {
       background: linear-gradient(160deg, var(--panel-2), var(--panel));
       border: 1px solid var(--border);
@@ -145,9 +227,7 @@
       transition: transform 2.2s cubic-bezier(0.14, 0.85, 0.22, 1);
     }
     .fortune-wheel {
-      background: conic-gradient(
-        #f5b700 0deg 72deg, #2ec4b6 72deg 144deg, #e63946 144deg 216deg, #6c5ce7 216deg 288deg, #2d3436 288deg 360deg
-      );
+      background: conic-gradient(#f5b700 0deg 72deg, #2ec4b6 72deg 144deg, #e63946 144deg 216deg, #6c5ce7 216deg 288deg, #2d3436 288deg 360deg);
     }
     .wheel-center { width: 68px; height: 68px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
     .bets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px; }
@@ -208,64 +288,80 @@
     </div>
   </header>
 
-  <main class="container">
-    <section id="authScreen" class="screen active">
-      <div class="auth-card">
-        <h1>🎰 ARCADE HUB</h1>
-        <p>Войди или создай аккаунт, чтобы копить фишки, получать бонусы и попасть в рейтинг</p>
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="tabLogin" type="button">Вход</button>
-          <button class="auth-tab" id="tabRegister" type="button">Регистрация</button>
+  <div class="page-layout auth-layout" id="pageLayout">
+    <main class="container">
+      <section id="authScreen" class="screen active">
+        <div class="auth-card">
+          <h1>🎰 ARCADE HUB</h1>
+          <p>Войди или создай аккаунт, чтобы копить фишки, получать бонусы и попасть в рейтинг</p>
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tabLogin" type="button">Вход</button>
+            <button class="auth-tab" id="tabRegister" type="button">Регистрация</button>
+          </div>
+          <form id="authForm">
+            <div class="field"><label for="authLogin">Логин</label><input id="authLogin" type="text" required minlength="3" maxlength="20" placeholder="player1" /></div>
+            <div class="field"><label for="authPassword">Пароль (от 6 символов)</label><input id="authPassword" type="password" required minlength="6" placeholder="••••••" /></div>
+            <div class="field" id="nickField" style="display:none;"><label for="authNickname">Имя в рейтинге</label><input id="authNickname" type="text" maxlength="16" placeholder="Капитан" /></div>
+            <div class="auth-error" id="authError"></div>
+            <button class="btn gold" id="authSubmitBtn" type="submit" style="width:100%;">Войти</button>
+          </form>
         </div>
-        <form id="authForm">
-          <div class="field"><label for="authLogin">Логин</label><input id="authLogin" type="text" required minlength="3" maxlength="20" placeholder="player1" /></div>
-          <div class="field"><label for="authPassword">Пароль (от 6 символов)</label><input id="authPassword" type="password" required minlength="6" placeholder="••••••" /></div>
-          <div class="field" id="nickField" style="display:none;"><label for="authNickname">Имя в рейтинге</label><input id="authNickname" type="text" maxlength="16" placeholder="Капитан" /></div>
-          <div class="auth-error" id="authError"></div>
-          <button class="btn gold" id="authSubmitBtn" type="submit" style="width:100%;">Войти</button>
-        </form>
+      </section>
+
+      <section id="lobbyScreen" class="screen">
+        <div class="hero">
+          <h1>Мини-игры на фишки</h1>
+          <p id="dailyStatusText">9 игр, ежедневный бонус +250 и общий рейтинг</p>
+        </div>
+        <div class="lobby-grid">
+          <button class="game-card" type="button" data-game="slots"><div><div class="game-icon">🪓</div><div class="game-title">Три топора</div><div class="game-desc">Однорукий бандит: 777, топоры и комбо.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="roulette"><div><div class="game-icon">🎡</div><div class="game-title">Рулетка</div><div class="game-desc">Красное, чёрное, чёт/нечёт или зеро (x14).</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="dice"><div><div class="game-icon">🎲</div><div class="game-title">Кости</div><div class="game-desc">Сумма двух кубиков: &lt;7, =7 (x4) или &gt;7.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="coin"><div><div class="game-icon">🪙</div><div class="game-title">Монетка</div><div class="game-desc">Орёл или решка с выплатой x2.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="blackjack"><div><div class="game-icon">🃏</div><div class="game-title">Блэкджек</div><div class="game-desc">Обыграй дилера и набери ближе к 21.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="fortune"><div><div class="game-icon">🎯</div><div class="game-title">Колесо фортуны</div><div class="game-desc">Секторы x0, x1.5, x2, x3 и x5.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="crash"><div><div class="game-icon">🚀</div><div class="game-title">Краш</div><div class="game-desc">Ракета растёт — забери выигрыш до обвала.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="mines"><div><div class="game-icon">💣</div><div class="game-title">Сапёр</div><div class="game-desc">Поле 4×4 с 3 минами и растущим множителем.</div></div><span class="btn small gold">Играть →</span></button>
+          <button class="game-card" type="button" data-game="poker"><div><div class="game-icon">🂱</div><div class="game-title">Видеопокер</div><div class="game-desc">Удерживай карты и собирай комбинации.</div></div><span class="btn small gold">Играть →</span></button>
+        </div>
+      </section>
+
+      <section id="slotsScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🪓 Три топора</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="slots"></div><div class="reels"><div class="reel" id="reel0">🪓</div><div class="reel" id="reel1">🪓</div><div class="reel" id="reel2">🪓</div></div><div class="status-box" id="slotsStatus">Выбери ставку и крути</div><div class="actions-center"><button class="btn gold" id="spinSlotsBtn" type="button">Крутить</button></div><div class="paytable"><span>777 → x10</span><span>🪓🪓🪓 → x6</span><span>3 в ряд → x4</span><span>2 в ряд → x1.5</span></div></div></section>
+      <section id="rouletteScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎡 Рулетка</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="roulette"></div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheelEl"><div class="wheel-center" id="wheelNum">0</div></div></div><div class="bets-grid" id="rouletteChoices"><button class="btn choice-btn active" type="button" data-bet="red">🔴 Красное (x2)</button><button class="btn choice-btn" type="button" data-bet="black">⚫ Чёрное (x2)</button><button class="btn choice-btn" type="button" data-bet="even">Чёт (x2)</button><button class="btn choice-btn" type="button" data-bet="odd">Нечёт (x2)</button><button class="btn choice-btn" type="button" data-bet="zero">🟢 Зеро (x14)</button></div><div class="status-box" id="rouletteStatus">Выбери исход и запускай колесо</div><div class="actions-center"><button class="btn gold" id="spinRouletteBtn" type="button">Сделать ставку</button></div></div></section>
+      <section id="diceScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎲 Кости</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="dice"></div><div class="dice-stage"><div class="die" id="dieA">4</div><div class="die" id="dieB">3</div></div><div class="bets-grid" id="diceChoices"><button class="btn choice-btn active" type="button" data-pick="low">&lt; 7 (x2)</button><button class="btn choice-btn" type="button" data-pick="seven">= 7 (x4)</button><button class="btn choice-btn" type="button" data-pick="high">&gt; 7 (x2)</button></div><div class="status-box" id="diceStatus">Выбери прогноз и бросай</div><div class="actions-center"><button class="btn gold" id="rollDiceBtn" type="button">Бросить</button></div></div></section>
+      <section id="coinScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🪙 Монетка</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="coin"></div><div class="coin-stage"><div class="coin" id="coinEl">🦅</div></div><div class="bets-grid" id="coinChoices"><button class="btn choice-btn active" type="button" data-side="heads">🦅 Орёл (x2)</button><button class="btn choice-btn" type="button" data-side="tails">🪙 Решка (x2)</button></div><div class="status-box" id="coinStatus">Выбери сторону</div><div class="actions-center"><button class="btn gold" id="flipCoinBtn" type="button">Подбросить</button></div></div></section>
+      <section id="blackjackScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🃏 Блэкджек</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="blackjack"></div><div class="bj-table"><div class="bj-hand-box"><div class="bj-hand-title">Дилер: <span id="dealerScore">0</span></div><div class="bj-cards" id="dealerCards"></div></div><div class="bj-hand-box"><div class="bj-hand-title">Ты: <span id="playerScore">0</span></div><div class="bj-cards" id="playerCards"></div></div></div><div class="status-box" id="bjStatus">Сделай ставку для раздачи</div><div class="actions-center"><button class="btn gold" id="bjDealBtn" type="button">Раздать</button><button class="btn" id="bjHitBtn" type="button" disabled>Ещё</button><button class="btn" id="bjStandBtn" type="button" disabled>Хватит</button></div></div></section>
+      <section id="fortuneScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎯 Колесо фортуны</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="fortune"></div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel fortune-wheel" id="fortuneWheelEl"><div class="wheel-center" id="fortuneLabel">x2</div></div></div><div class="status-box" id="fortuneStatus">Секторы: x0, x1.5, x2, x3, x5</div><div class="actions-center"><button class="btn gold" id="spinFortuneBtn" type="button">Крутить колесо</button></div></div></section>
+      <section id="crashScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🚀 Краш</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="crash"></div><div class="crash-box"><div class="crash-mult" id="crashMult">1.00x</div></div><div class="status-box" id="crashStatus">Запусти ракету и успей нажать «Забрать»</div><div class="actions-center"><button class="btn gold" id="crashStartBtn" type="button">Старт</button><button class="btn green" id="crashCashBtn" type="button" disabled>Забрать</button></div></div></section>
+      <section id="minesScreen" class="screen"><div class="panel"><div class="panel-head"><h2>💣 Сапёр</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="mines"></div><div class="mines-grid" id="minesGrid"></div><div class="status-box" id="minesStatus">Начни раунд: 3 мины на поле 4×4</div><div class="actions-center"><button class="btn gold" id="minesStartBtn" type="button">Новый раунд</button><button class="btn green" id="minesCashBtn" type="button" disabled>Забрать</button></div></div></section>
+      <section id="pokerScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🂱 Видеопокер</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="poker"></div><div class="poker-hand" id="pokerHand"></div><div class="status-box" id="pokerStatus">Нажми «Сдать», затем отметь карты HOLD</div><div class="actions-center"><button class="btn gold" id="pokerDealBtn" type="button">Сдать</button><button class="btn green" id="pokerDrawBtn" type="button" disabled>Заменить</button></div><div class="paytable"><span>Каре → x15</span><span>Флэш → x6</span><span>Стрит → x4</span><span>Тройка → x3</span><span>Пара → x1.5</span></div></div></section>
+      <section id="leaderboardScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🏆 Рейтинг игроков</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="lb-list" id="lbList"><div class="status-box">Загрузка рейтинга...</div></div></div></section>
+    </main>
+
+    <aside class="sidebar" id="sidebar" style="display:none;">
+      <div class="side-card">
+        <h3 class="side-title"><span>👥 Уникальные визиты</span></h3>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="visitsDay">0</div><div class="stat-lbl">Сегодня</div></div>
+          <div class="stat-box"><div class="stat-val" id="visitsWeek">0</div><div class="stat-lbl">Неделя</div></div>
+          <div class="stat-box"><div class="stat-val" id="visitsMonth">0</div><div class="stat-lbl">Месяц</div></div>
+        </div>
       </div>
-    </section>
 
-    <section id="lobbyScreen" class="screen">
-      <div class="hero">
-        <h1>Мини-игры на фишки</h1>
-        <p id="dailyStatusText">9 игр, ежедневный бонус +250 и общий рейтинг</p>
+      <div class="side-card">
+        <h3 class="side-title"><span>📢 Партнёры</span></h3>
+        <div class="ad-slot" id="adSlotSidebar">
+          <span class="ad-badge">Реклама</span>
+          <div class="ad-text">Слот 260×250.<br/>Сюда можно вставить код AdSense или партнёрский баннер.</div>
+        </div>
       </div>
-      <div class="lobby-grid">
-        <button class="game-card" type="button" data-game="slots"><div><div class="game-icon">🪓</div><div class="game-title">Три топора</div><div class="game-desc">Однорукий бандит: 777, топоры и комбо.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="roulette"><div><div class="game-icon">🎡</div><div class="game-title">Рулетка</div><div class="game-desc">Красное, чёрное, чёт/нечёт или зеро (x14).</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="dice"><div><div class="game-icon">🎲</div><div class="game-title">Кости</div><div class="game-desc">Сумма двух кубиков: &lt;7, =7 (x4) или &gt;7.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="coin"><div><div class="game-icon">🪙</div><div class="game-title">Монетка</div><div class="game-desc">Орёл или решка с выплатой x2.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="blackjack"><div><div class="game-icon">🃏</div><div class="game-title">Блэкджек</div><div class="game-desc">Обыграй дилера и набери ближе к 21.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="fortune"><div><div class="game-icon">🎯</div><div class="game-title">Колесо фортуны</div><div class="game-desc">Секторы x0, x1.5, x2, x3 и x5.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="crash"><div><div class="game-icon">🚀</div><div class="game-title">Краш</div><div class="game-desc">Ракета растёт — забери выигрыш до обвала.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="mines"><div><div class="game-icon">💣</div><div class="game-title">Сапёр</div><div class="game-desc">Поле 4×4 с 3 минами и растущим множителем.</div></div><span class="btn small gold">Играть →</span></button>
-        <button class="game-card" type="button" data-game="poker"><div><div class="game-icon">🂱</div><div class="game-title">Видеопокер</div><div class="game-desc">Удерживай карты и собирай комбинации.</div></div><span class="btn small gold">Играть →</span></button>
-      </div>
-    </section>
-
-    <section id="slotsScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🪓 Три топора</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="slots"></div><div class="reels"><div class="reel" id="reel0">🪓</div><div class="reel" id="reel1">🪓</div><div class="reel" id="reel2">🪓</div></div><div class="status-box" id="slotsStatus">Выбери ставку и крути</div><div class="actions-center"><button class="btn gold" id="spinSlotsBtn" type="button">Крутить</button></div><div class="paytable"><span>777 → x10</span><span>🪓🪓🪓 → x6</span><span>3 в ряд → x4</span><span>2 в ряд → x1.5</span></div></div></section>
-    <section id="rouletteScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎡 Рулетка</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="roulette"></div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheelEl"><div class="wheel-center" id="wheelNum">0</div></div></div><div class="bets-grid" id="rouletteChoices"><button class="btn choice-btn active" type="button" data-bet="red">🔴 Красное (x2)</button><button class="btn choice-btn" type="button" data-bet="black">⚫ Чёрное (x2)</button><button class="btn choice-btn" type="button" data-bet="even">Чёт (x2)</button><button class="btn choice-btn" type="button" data-bet="odd">Нечёт (x2)</button><button class="btn choice-btn" type="button" data-bet="zero">🟢 Зеро (x14)</button></div><div class="status-box" id="rouletteStatus">Выбери исход и запускай колесо</div><div class="actions-center"><button class="btn gold" id="spinRouletteBtn" type="button">Сделать ставку</button></div></div></section>
-    <section id="diceScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎲 Кости</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="dice"></div><div class="dice-stage"><div class="die" id="dieA">4</div><div class="die" id="dieB">3</div></div><div class="bets-grid" id="diceChoices"><button class="btn choice-btn active" type="button" data-pick="low">&lt; 7 (x2)</button><button class="btn choice-btn" type="button" data-pick="seven">= 7 (x4)</button><button class="btn choice-btn" type="button" data-pick="high">&gt; 7 (x2)</button></div><div class="status-box" id="diceStatus">Выбери прогноз и бросай</div><div class="actions-center"><button class="btn gold" id="rollDiceBtn" type="button">Бросить</button></div></div></section>
-    <section id="coinScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🪙 Монетка</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="coin"></div><div class="coin-stage"><div class="coin" id="coinEl">🦅</div></div><div class="bets-grid" id="coinChoices"><button class="btn choice-btn active" type="button" data-side="heads">🦅 Орёл (x2)</button><button class="btn choice-btn" type="button" data-side="tails">🪙 Решка (x2)</button></div><div class="status-box" id="coinStatus">Выбери сторону</div><div class="actions-center"><button class="btn gold" id="flipCoinBtn" type="button">Подбросить</button></div></div></section>
-    <section id="blackjackScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🃏 Блэкджек</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="blackjack"></div><div class="bj-table"><div class="bj-hand-box"><div class="bj-hand-title">Дилер: <span id="dealerScore">0</span></div><div class="bj-cards" id="dealerCards"></div></div><div class="bj-hand-box"><div class="bj-hand-title">Ты: <span id="playerScore">0</span></div><div class="bj-cards" id="playerCards"></div></div></div><div class="status-box" id="bjStatus">Сделай ставку для раздачи</div><div class="actions-center"><button class="btn gold" id="bjDealBtn" type="button">Раздать</button><button class="btn" id="bjHitBtn" type="button" disabled>Ещё</button><button class="btn" id="bjStandBtn" type="button" disabled>Хватит</button></div></div></section>
-
-    <section id="fortuneScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎯 Колесо фортуны</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="fortune"></div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel fortune-wheel" id="fortuneWheelEl"><div class="wheel-center" id="fortuneLabel">x2</div></div></div><div class="status-box" id="fortuneStatus">Секторы: x0, x1.5, x2, x3, x5</div><div class="actions-center"><button class="btn gold" id="spinFortuneBtn" type="button">Крутить колесо</button></div></div></section>
-
-    <section id="crashScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🚀 Краш</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="crash"></div><div class="crash-box"><div class="crash-mult" id="crashMult">1.00x</div></div><div class="status-box" id="crashStatus">Запусти ракету и успей нажать «Забрать»</div><div class="actions-center"><button class="btn gold" id="crashStartBtn" type="button">Старт</button><button class="btn green" id="crashCashBtn" type="button" disabled>Забрать</button></div></div></section>
-
-    <section id="minesScreen" class="screen"><div class="panel"><div class="panel-head"><h2>💣 Сапёр</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="mines"></div><div class="mines-grid" id="minesGrid"></div><div class="status-box" id="minesStatus">Начни раунд: 3 мины на поле 4×4</div><div class="actions-center"><button class="btn gold" id="minesStartBtn" type="button">Новый раунд</button><button class="btn green" id="minesCashBtn" type="button" disabled>Забрать</button></div></div></section>
-
-    <section id="pokerScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🂱 Видеопокер</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="poker"></div><div class="poker-hand" id="pokerHand"></div><div class="status-box" id="pokerStatus">Нажми «Сдать», затем отметь карты HOLD</div><div class="actions-center"><button class="btn gold" id="pokerDealBtn" type="button">Сдать</button><button class="btn green" id="pokerDrawBtn" type="button" disabled>Заменить</button></div><div class="paytable"><span>Каре → x15</span><span>Флэш → x6</span><span>Стрит → x4</span><span>Тройка → x3</span><span>Пара → x1.5</span></div></div></section>
-
-    <section id="leaderboardScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🏆 Рейтинг игроков</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="lb-list" id="lbList"><div class="status-box">Загрузка рейтинга...</div></div></div></section>
-  </main>
+    </aside>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAan9NFUFiMWFzFr-wEv4glZCiuXxUmdOU",
@@ -297,13 +393,48 @@
 
     const toFakeEmail = (login) => `${login.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@arcade.local`;
 
+    function getPeriodKeys(now = new Date()) {
+      const y = now.getUTCFullYear();
+      const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(now.getUTCDate()).padStart(2, '0');
+      const dayKey = `${y}-${m}-${d}`;
+      const monthKey = `${y}-${m}`;
+
+      const temp = new Date(Date.UTC(y, now.getUTCMonth(), now.getUTCDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+      const weekKey = `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      return { dayKey, weekKey, monthKey };
+    }
+
+    function subscribeAnalytics() {
+      const { dayKey, weekKey, monthKey } = getPeriodKeys();
+      const countUsers = (snap) => (snap.exists() ? Object.keys(snap.val()).length : 0);
+      onValue(ref(db, `arcade_analytics/day/${dayKey}`), (s) => { document.getElementById('visitsDay').textContent = countUsers(s); });
+      onValue(ref(db, `arcade_analytics/week/${weekKey}`), (s) => { document.getElementById('visitsWeek').textContent = countUsers(s); });
+      onValue(ref(db, `arcade_analytics/month/${monthKey}`), (s) => { document.getElementById('visitsMonth').textContent = countUsers(s); });
+    }
+
+    async function trackUniqueVisit(uid) {
+      const { dayKey, weekKey, monthKey } = getPeriodKeys();
+      const payload = { seenAt: Date.now() };
+      await Promise.all([
+        set(ref(db, `arcade_analytics/day/${dayKey}/${uid}`), payload),
+        set(ref(db, `arcade_analytics/week/${weekKey}/${uid}`), payload),
+        set(ref(db, `arcade_analytics/month/${monthKey}/${uid}`), payload)
+      ]).catch(() => {});
+    }
+
     function beep(freq, dur = 0.08, type = 'sine') {
       if (!soundOn) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = type; o.frequency.value = freq; g.gain.value = 0.06;
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
       } catch {}
     }
 
@@ -320,12 +451,10 @@
       const dailyBtn = document.getElementById('dailyBtn');
       const dailyText = document.getElementById('dailyStatusText');
       if (leftMs === 0) {
-        dailyBtn.disabled = false;
-        dailyBtn.textContent = '🎁 +250';
+        dailyBtn.disabled = false; dailyBtn.textContent = '🎁 +250';
         dailyText.textContent = 'Доступен ежедневный бонус +250 фишек!';
       } else {
-        dailyBtn.disabled = true;
-        const h = Math.ceil(leftMs / 3600000);
+        dailyBtn.disabled = true; const h = Math.ceil(leftMs / 3600000);
         dailyBtn.textContent = `🎁 ${h}ч`;
         dailyText.textContent = `9 игр • Следующий бонус примерно через ${h} ч.`;
       }
@@ -341,19 +470,13 @@
     function recordGameResult(bet, payoutMult) {
       gamesPlayed += 1;
       const winAmount = Math.round(bet * payoutMult);
-      if (payoutMult > 1 || (payoutMult === 1 && bet === 0)) wins += 1;
-      else if (payoutMult >= 2) wins += 1;
+      if (payoutMult >= 2) wins += 1;
       balance = Math.max(0, Math.round(balance + winAmount));
-      updateHud();
-      syncCloudProfile();
+      updateHud(); syncCloudProfile();
       return winAmount;
     }
 
-    function setBalanceDirect(next) {
-      balance = Math.max(0, Math.round(next));
-      updateHud();
-      syncCloudProfile();
-    }
+    function setBalanceDirect(next) { balance = Math.max(0, Math.round(next)); updateHud(); syncCloudProfile(); }
 
     async function loadOrCreateProfile(user, preferredNick = '') {
       const pRef = ref(db, `arcade_players/${user.uid}`);
@@ -362,9 +485,7 @@
         const d = snap.val();
         currentNick = d.name || 'Игрок';
         balance = typeof d.balance === 'number' ? d.balance : 1000;
-        wins = Number(d.wins) || 0;
-        gamesPlayed = Number(d.gamesPlayed) || 0;
-        lastDailyAt = Number(d.lastDailyAt) || 0;
+        wins = Number(d.wins) || 0; gamesPlayed = Number(d.gamesPlayed) || 0; lastDailyAt = Number(d.lastDailyAt) || 0;
       } else {
         currentNick = (preferredNick || '').trim() || (user.email || 'player').split('@')[0];
         balance = 1000; wins = 0; gamesPlayed = 0; lastDailyAt = 0;
@@ -405,12 +526,19 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      const layout = document.getElementById('pageLayout');
       if (user) {
         await loadOrCreateProfile(user);
+        await trackUniqueVisit(user.uid);
+        subscribeAnalytics();
         document.getElementById('topbar').style.display = 'flex';
+        document.getElementById('sidebar').style.display = 'flex';
+        layout.classList.remove('auth-layout');
         showScreen('lobbyScreen');
       } else {
         document.getElementById('topbar').style.display = 'none';
+        document.getElementById('sidebar').style.display = 'none';
+        layout.classList.add('auth-layout');
         showScreen('authScreen');
       }
     });
@@ -453,8 +581,7 @@
         row.innerHTML = '<span style="font-size:13px;color:var(--muted);">Ставка:</span>';
         BETS.forEach(b => {
           const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'bet-chip' + (selectedBet[game] === b ? ' active' : '');
+          btn.type = 'button'; btn.className = 'bet-chip' + (selectedBet[game] === b ? ' active' : '');
           btn.textContent = b;
           btn.addEventListener('click', () => { selectedBet[game] = b; renderBetRows(); });
           row.appendChild(btn);
@@ -471,15 +598,10 @@
 
     // 1. Слоты
     document.getElementById('spinSlotsBtn').addEventListener('click', () => {
-      if (busy) return;
-      const bet = takeBet('slots');
-      if (!bet) { document.getElementById('slotsStatus').textContent = 'Не хватает фишек.'; return; }
-      busy = true;
-      const reels = [0,1,2].map(i => document.getElementById('reel'+i));
-      let t = 0;
+      if (busy) return; const bet = takeBet('slots'); if (!bet) return; busy = true;
+      const reels = [0,1,2].map(i => document.getElementById('reel'+i)); let t = 0;
       const timer = setInterval(() => {
-        t++;
-        reels.forEach(r => r.textContent = SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
+        t++; reels.forEach(r => r.textContent = SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
         if (t >= 12) {
           clearInterval(timer);
           const res = [0,1,2].map(() => SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
@@ -500,21 +622,15 @@
       btn.classList.add('active'); rouletteChoice = btn.dataset.bet;
     }));
     document.getElementById('spinRouletteBtn').addEventListener('click', () => {
-      if (busy) return;
-      const bet = takeBet('roulette');
-      if (!bet) { document.getElementById('rouletteStatus').textContent = 'Не хватает фишек.'; return; }
-      busy = true;
-      const num = Math.floor(Math.random() * 37);
-      wheelDeg += 720 + Math.floor(Math.random() * 360);
+      if (busy) return; const bet = takeBet('roulette'); if (!bet) return; busy = true;
+      const num = Math.floor(Math.random() * 37); wheelDeg += 720 + Math.floor(Math.random() * 360);
       document.getElementById('wheelEl').style.transform = `rotate(${wheelDeg}deg)`;
       setTimeout(() => {
         document.getElementById('wheelNum').textContent = num;
         const isZero = num === 0, isRed = !isZero && RED_NUMS.has(num), isEven = !isZero && num % 2 === 0;
         let mult = 0;
-        if (rouletteChoice==='zero' && isZero) mult = 14;
-        else if (rouletteChoice==='red' && isRed) mult = 2;
-        else if (rouletteChoice==='black' && !isZero && !isRed) mult = 2;
-        else if (rouletteChoice==='even' && isEven) mult = 2;
+        if (rouletteChoice==='zero' && isZero) mult = 14; else if (rouletteChoice==='red' && isRed) mult = 2;
+        else if (rouletteChoice==='black' && !isZero && !isRed) mult = 2; else if (rouletteChoice==='even' && isEven) mult = 2;
         else if (rouletteChoice==='odd' && !isZero && !isEven) mult = 2;
         const win = recordGameResult(bet, mult);
         document.getElementById('rouletteStatus').textContent = win > 0 ? `Выпало ${num} — выигрыш ${win}!` : `Выпало ${num} — мимо.`;
@@ -528,9 +644,7 @@
       btn.classList.add('active'); diceChoice = btn.dataset.pick;
     }));
     document.getElementById('rollDiceBtn').addEventListener('click', () => {
-      if (busy) return;
-      const bet = takeBet('dice');
-      if (!bet) { document.getElementById('diceStatus').textContent = 'Не хватает фишек.'; return; }
+      if (busy) return; const bet = takeBet('dice'); if (!bet) return;
       const a = 1 + Math.floor(Math.random()*6), b = 1 + Math.floor(Math.random()*6), sum = a + b;
       document.getElementById('dieA').textContent = a; document.getElementById('dieB').textContent = b;
       let mult = 0;
@@ -545,10 +659,7 @@
       btn.classList.add('active'); coinChoice = btn.dataset.side;
     }));
     document.getElementById('flipCoinBtn').addEventListener('click', () => {
-      if (busy) return;
-      const bet = takeBet('coin');
-      if (!bet) { document.getElementById('coinStatus').textContent = 'Не хватает фишек.'; return; }
-      busy = true;
+      if (busy) return; const bet = takeBet('coin'); if (!bet) return; busy = true;
       const el = document.getElementById('coinEl'); el.classList.add('flip');
       setTimeout(() => {
         const side = Math.random() < 0.5 ? 'heads' : 'tails';
@@ -565,10 +676,7 @@
       const rank = RANKS[Math.floor(Math.random()*RANKS.length)], suit = SUITS[Math.floor(Math.random()*SUITS.length)];
       return { rank, suit, val: rank==='A' ? 11 : (['K','Q','J'].includes(rank) ? 10 : Number(rank)), red: suit==='♥'||suit==='♦' };
     };
-    const calcHand = (h) => {
-      let s = h.reduce((a,c)=>a+c.val,0), aces = h.filter(c=>c.rank==='A').length;
-      while (s>21 && aces>0) { s -= 10; aces--; } return s;
-    };
+    const calcHand = (h) => { let s = h.reduce((a,c)=>a+c.val,0), aces = h.filter(c=>c.rank==='A').length; while (s>21 && aces>0) { s -= 10; aces--; } return s; };
     function renderBj(hide) {
       document.getElementById('playerCards').innerHTML = bjPlayer.map(c=>`<div class="playing-card ${c.red?'red':''}">${c.rank}${c.suit}</div>`).join('');
       document.getElementById('dealerCards').innerHTML = bjDealer.map((c,i)=>hide&&i===1?'<div class="playing-card">🂠</div>':`<div class="playing-card ${c.red?'red':''}">${c.rank}${c.suit}</div>`).join('');
@@ -576,49 +684,34 @@
       document.getElementById('dealerScore').textContent = !bjDealer.length ? 0 : (hide ? bjDealer[0].val : calcHand(bjDealer));
     }
     function endBj(msg, mult) {
-      bjActive = false;
-      document.getElementById('bjDealBtn').disabled = false; document.getElementById('bjHitBtn').disabled = true; document.getElementById('bjStandBtn').disabled = true;
-      renderBj(false);
-      recordGameResult(bjBet, mult);
-      document.getElementById('bjStatus').textContent = msg;
+      bjActive = false; document.getElementById('bjDealBtn').disabled = false; document.getElementById('bjHitBtn').disabled = true; document.getElementById('bjStandBtn').disabled = true;
+      renderBj(false); recordGameResult(bjBet, mult); document.getElementById('bjStatus').textContent = msg;
     }
     document.getElementById('bjDealBtn').addEventListener('click', () => {
-      if (bjActive) return;
-      const bet = takeBet('blackjack'); if (!bet) return;
+      if (bjActive) return; const bet = takeBet('blackjack'); if (!bet) return;
       bjActive = true; bjBet = bet; bjPlayer = [drawCard(), drawCard()]; bjDealer = [drawCard(), drawCard()];
       document.getElementById('bjDealBtn').disabled = true; document.getElementById('bjHitBtn').disabled = false; document.getElementById('bjStandBtn').disabled = false;
-      renderBj(true);
-      if (calcHand(bjPlayer) === 21) endBj(`Блэкджек! +${bet*2}`, 2);
+      renderBj(true); if (calcHand(bjPlayer) === 21) endBj(`Блэкджек! +${bet*2}`, 2);
     });
     document.getElementById('bjHitBtn').addEventListener('click', () => {
-      if (!bjActive) return; bjPlayer.push(drawCard()); renderBj(true);
-      if (calcHand(bjPlayer) > 21) endBj('Перебор.', 0);
+      if (!bjActive) return; bjPlayer.push(drawCard()); renderBj(true); if (calcHand(bjPlayer) > 21) endBj('Перебор.', 0);
     });
     document.getElementById('bjStandBtn').addEventListener('click', () => {
-      if (!bjActive) return;
-      while (calcHand(bjDealer) < 17) bjDealer.push(drawCard());
+      if (!bjActive) return; while (calcHand(bjDealer) < 17) bjDealer.push(drawCard());
       const p = calcHand(bjPlayer), d = calcHand(bjDealer);
-      if (d>21 || p>d) endBj(`Победа ${p}:${d}! +${bjBet*2}`, 2);
-      else if (p===d) endBj(`Ничья ${p}:${d}.`, 1);
-      else endBj(`Дилер выиграл ${d}:${p}.`, 0);
+      if (d>21 || p>d) endBj(`Победа ${p}:${d}! +${bjBet*2}`, 2); else if (p===d) endBj(`Ничья ${p}:${d}.`, 1); else endBj(`Дилер выиграл ${d}:${p}.`, 0);
     });
 
     // 6. Колесо фортуны
-    const FORTUNE_SECTORS = [
-      { label: 'x5', mult: 5 }, { label: 'x1.5', mult: 1.5 }, { label: 'x2', mult: 2 }, { label: 'x3', mult: 3 }, { label: 'x0', mult: 0 }
-    ];
+    const FORTUNE_SECTORS = [{ label: 'x5', mult: 5 }, { label: 'x1.5', mult: 1.5 }, { label: 'x2', mult: 2 }, { label: 'x3', mult: 3 }, { label: 'x0', mult: 0 }];
     document.getElementById('spinFortuneBtn').addEventListener('click', () => {
-      if (busy) return;
-      const bet = takeBet('fortune'); if (!bet) return;
-      busy = true;
-      const idx = Math.floor(Math.random()*FORTUNE_SECTORS.length);
-      fortuneDeg += 720 + idx * 72;
+      if (busy) return; const bet = takeBet('fortune'); if (!bet) return; busy = true;
+      const idx = Math.floor(Math.random()*FORTUNE_SECTORS.length); fortuneDeg += 720 + idx * 72;
       document.getElementById('fortuneWheelEl').style.transform = `rotate(${fortuneDeg}deg)`;
       setTimeout(() => {
-        const s = FORTUNE_SECTORS[idx];
-        document.getElementById('fortuneLabel').textContent = s.label;
+        const s = FORTUNE_SECTORS[idx]; document.getElementById('fortuneLabel').textContent = s.label;
         const win = recordGameResult(bet, s.mult);
-        document.getElementById('fortuneStatus').textContent = win > 0 ? `Сектор ${s.label} — выигрыш ${win}!` : `Сектор x0 — мимо.`;
+        document.getElementById('fortuneStatus').textContent = win > 0 ? `Сектор ${s.label} — выигрыш ${win}!` : 'Сектор x0 — мимо.';
         busy = false;
       }, 2250);
     });
@@ -626,126 +719,89 @@
     // 7. Краш
     let crashTimer = null, crashMult = 1, crashBet = 0, crashRunning = false;
     document.getElementById('crashStartBtn').addEventListener('click', () => {
-      if (crashRunning) return;
-      const bet = takeBet('crash'); if (!bet) return;
+      if (crashRunning) return; const bet = takeBet('crash'); if (!bet) return;
       crashBet = bet; crashMult = 1; crashRunning = true;
       const limit = 1.15 + Math.pow(Math.random(), 2.2) * 4.5;
-      document.getElementById('crashStartBtn').disabled = true;
-      document.getElementById('crashCashBtn').disabled = false;
+      document.getElementById('crashStartBtn').disabled = true; document.getElementById('crashCashBtn').disabled = false;
       const el = document.getElementById('crashMult'); el.classList.remove('boom');
       crashTimer = setInterval(() => {
-        crashMult = Number((crashMult + 0.08).toFixed(2));
-        el.textContent = `${crashMult.toFixed(2)}x`;
+        crashMult = Number((crashMult + 0.08).toFixed(2)); el.textContent = `${crashMult.toFixed(2)}x`;
         if (crashMult >= limit) {
           clearInterval(crashTimer); crashRunning = false; el.classList.add('boom');
           document.getElementById('crashStartBtn').disabled = false; document.getElementById('crashCashBtn').disabled = true;
-          recordGameResult(crashBet, 0);
-          document.getElementById('crashStatus').textContent = `Обвал на ${crashMult.toFixed(2)}x!`;
+          recordGameResult(crashBet, 0); document.getElementById('crashStatus').textContent = `Обвал на ${crashMult.toFixed(2)}x!`;
         }
       }, 120);
     });
     document.getElementById('crashCashBtn').addEventListener('click', () => {
-      if (!crashRunning) return;
-      clearInterval(crashTimer); crashRunning = false;
+      if (!crashRunning) return; clearInterval(crashTimer); crashRunning = false;
       document.getElementById('crashStartBtn').disabled = false; document.getElementById('crashCashBtn').disabled = true;
-      const win = recordGameResult(crashBet, crashMult);
-      document.getElementById('crashStatus').textContent = `Забрал на ${crashMult.toFixed(2)}x (+${win})!`;
+      const win = recordGameResult(crashBet, crashMult); document.getElementById('crashStatus').textContent = `Забрал на ${crashMult.toFixed(2)}x (+${win})!`;
     });
 
     // 8. Сапёр
     let minesActive = false, minesBet = 0, minesBoard = [], minesSafe = 0;
     function renderMines(revealAll = false) {
       const grid = document.getElementById('minesGrid'); grid.innerHTML = '';
-      minesBoard.forEach((cell, i) => {
+      minesBoard.forEach((cell) => {
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mine-cell';
-        if (cell.open) {
-          btn.classList.add(cell.mine ? 'boom' : 'safe');
-          btn.textContent = cell.mine ? '💣' : '💎';
-        } else if (revealAll && cell.mine) btn.textContent = '💣';
+        if (cell.open) { btn.classList.add(cell.mine ? 'boom' : 'safe'); btn.textContent = cell.mine ? '💣' : '💎'; }
+        else if (revealAll && cell.mine) btn.textContent = '💣';
         btn.addEventListener('click', () => {
-          if (!minesActive || cell.open) return;
-          cell.open = true;
+          if (!minesActive || cell.open) return; cell.open = true;
           if (cell.mine) {
             minesActive = false; document.getElementById('minesCashBtn').disabled = true;
-            renderMines(true); recordGameResult(minesBet, 0);
-            document.getElementById('minesStatus').textContent = 'Подорвался на мине!';
-          } else {
-            minesSafe += 1; renderMines(false);
-            document.getElementById('minesStatus').textContent = `Открыто ${minesSafe} • Текущий x${(1 + minesSafe * 0.45).toFixed(2)}`;
-          }
+            renderMines(true); recordGameResult(minesBet, 0); document.getElementById('minesStatus').textContent = 'Подорвался на мине!';
+          } else { minesSafe += 1; renderMines(false); document.getElementById('minesStatus').textContent = `Открыто ${minesSafe} • x${(1 + minesSafe * 0.45).toFixed(2)}`; }
         });
         grid.appendChild(btn);
       });
     }
     document.getElementById('minesStartBtn').addEventListener('click', () => {
-      const bet = takeBet('mines'); if (!bet) return;
-      minesBet = bet; minesSafe = 0; minesActive = true;
-      const mineIdx = new Set();
-      while (mineIdx.size < 3) mineIdx.add(Math.floor(Math.random() * 16));
+      const bet = takeBet('mines'); if (!bet) return; minesBet = bet; minesSafe = 0; minesActive = true;
+      const mineIdx = new Set(); while (mineIdx.size < 3) mineIdx.add(Math.floor(Math.random() * 16));
       minesBoard = Array.from({ length: 16 }, (_, i) => ({ mine: mineIdx.has(i), open: false }));
-      document.getElementById('minesCashBtn').disabled = false;
-      document.getElementById('minesStatus').textContent = 'Открывай клетки или забери выигрыш.';
-      renderMines(false);
+      document.getElementById('minesCashBtn').disabled = false; renderMines(false);
     });
     document.getElementById('minesCashBtn').addEventListener('click', () => {
-      if (!minesActive) return;
-      minesActive = false; document.getElementById('minesCashBtn').disabled = true;
-      const mult = minesSafe > 0 ? 1 + minesSafe * 0.45 : 1;
-      const win = recordGameResult(minesBet, mult);
-      renderMines(true);
-      document.getElementById('minesStatus').textContent = `Забрал ${win} фишек!`;
+      if (!minesActive) return; minesActive = false; document.getElementById('minesCashBtn').disabled = true;
+      const win = recordGameResult(minesBet, minesSafe > 0 ? 1 + minesSafe * 0.45 : 1);
+      renderMines(true); document.getElementById('minesStatus').textContent = `Забрал ${win} фишек!`;
     });
 
     // 9. Видеопокер
     let pokerDeck = [], pokerHand = [], pokerHeld = [false,false,false,false,false], pokerBet = 0, pokerStage = 'idle';
     function makeDeck() {
-      const d = [];
-      for (const s of SUITS) for (let i=0; i<RANKS.length; i++) d.push({ rank: RANKS[i], suit: s, rVal: i+2, red: s==='♥'||s==='♦' });
-      for (let i=d.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; }
-      return d;
+      const d = []; for (const s of SUITS) for (let i=0; i<RANKS.length; i++) d.push({ rank: RANKS[i], suit: s, rVal: i+2, red: s==='♥'||s==='♦' });
+      for (let i=d.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; } return d;
     }
     function evalPoker(hand) {
       const counts = {}; hand.forEach(c => counts[c.rank] = (counts[c.rank]||0)+1);
-      const vals = Object.values(counts).sort((a,b)=>b-a);
-      const flush = hand.every(c => c.suit === hand[0].suit);
-      const sorted = hand.map(c=>c.rVal).sort((a,b)=>a-b);
-      const straight = sorted.every((v,i)=>i===0 || v===sorted[i-1]+1);
-      if (vals[0]===4) return ['Каре', 15];
-      if (flush) return ['Флэш', 6];
-      if (straight) return ['Стрит', 4];
-      if (vals[0]===3) return ['Тройка', 3];
-      if (vals[0]===2) return ['Пара', 1.5];
-      return ['Ничего', 0];
+      const vals = Object.values(counts).sort((a,b)=>b-a), flush = hand.every(c => c.suit === hand[0].suit);
+      const sorted = hand.map(c=>c.rVal).sort((a,b)=>a-b), straight = sorted.every((v,i)=>i===0 || v===sorted[i-1]+1);
+      if (vals[0]===4) return ['Каре', 15]; if (flush) return ['Флэш', 6]; if (straight) return ['Стрит', 4];
+      if (vals[0]===3) return ['Тройка', 3]; if (vals[0]===2) return ['Пара', 1.5]; return ['Ничего', 0];
     }
     function renderPoker() {
       const wrap = document.getElementById('pokerHand'); wrap.innerHTML = '';
       pokerHand.forEach((c, i) => {
         const slot = document.createElement('div'); slot.className = 'poker-slot';
         slot.innerHTML = `<div class="playing-card ${c.red?'red':''}">${c.rank}${c.suit}</div>`;
-        const hBtn = document.createElement('button'); hBtn.type = 'button';
-        hBtn.className = 'hold-btn' + (pokerHeld[i] ? ' held' : '');
-        hBtn.textContent = pokerHeld[i] ? 'HOLD' : 'Удерж.';
-        hBtn.disabled = pokerStage !== 'hold';
+        const hBtn = document.createElement('button'); hBtn.type = 'button'; hBtn.className = 'hold-btn' + (pokerHeld[i] ? ' held' : '');
+        hBtn.textContent = pokerHeld[i] ? 'HOLD' : 'Удерж.'; hBtn.disabled = pokerStage !== 'hold';
         hBtn.addEventListener('click', () => { pokerHeld[i] = !pokerHeld[i]; renderPoker(); });
         slot.appendChild(hBtn); wrap.appendChild(slot);
       });
     }
     document.getElementById('pokerDealBtn').addEventListener('click', () => {
-      const bet = takeBet('poker'); if (!bet) return;
-      pokerBet = bet; pokerDeck = makeDeck(); pokerHand = pokerDeck.splice(0, 5);
+      const bet = takeBet('poker'); if (!bet) return; pokerBet = bet; pokerDeck = makeDeck(); pokerHand = pokerDeck.splice(0, 5);
       pokerHeld = [false,false,false,false,false]; pokerStage = 'hold';
-      document.getElementById('pokerDealBtn').disabled = true; document.getElementById('pokerDrawBtn').disabled = false;
-      document.getElementById('pokerStatus').textContent = 'Выбери карты для удержания и нажми «Заменить».';
-      renderPoker();
+      document.getElementById('pokerDealBtn').disabled = true; document.getElementById('pokerDrawBtn').disabled = false; renderPoker();
     });
     document.getElementById('pokerDrawBtn').addEventListener('click', () => {
-      if (pokerStage !== 'hold') return;
-      pokerHand = pokerHand.map((c,i) => pokerHeld[i] ? c : pokerDeck.pop());
-      pokerStage = 'idle';
-      document.getElementById('pokerDealBtn').disabled = false; document.getElementById('pokerDrawBtn').disabled = true;
-      renderPoker();
-      const [name, mult] = evalPoker(pokerHand);
-      const win = recordGameResult(pokerBet, mult);
+      if (pokerStage !== 'hold') return; pokerHand = pokerHand.map((c,i) => pokerHeld[i] ? c : pokerDeck.pop());
+      pokerStage = 'idle'; document.getElementById('pokerDealBtn').disabled = false; document.getElementById('pokerDrawBtn').disabled = true;
+      renderPoker(); const [name, mult] = evalPoker(pokerHand); const win = recordGameResult(pokerBet, mult);
       document.getElementById('pokerStatus').textContent = win > 0 ? `${name}! Выигрыш ${win}.` : `${name} — мимо.`;
     });
 
