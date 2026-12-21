@@ -150,8 +150,42 @@
     .game-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
     .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 780px; margin: 0 auto; }
-    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
     .panel-head h2 { margin: 0; font-size: 21px; }
+
+    .game-rules {
+      background: rgba(13, 10, 22, 0.55);
+      border: 1px solid rgba(245, 183, 0, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .rules-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+    .rules-body {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .rules-body ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .rules-body li { margin-bottom: 4px; }
+    .game-rules.collapsed .rules-body { display: none; }
 
     .bet-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
     .bet-chip { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer; }
@@ -274,15 +308,162 @@
         </div>
       </section>
 
-      <section id="slotsScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🪓 Три топора</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="slots"></div><div class="reels"><div class="reel" id="reel0">🪓</div><div class="reel" id="reel1">🪓</div><div class="reel" id="reel2">🪓</div></div><div class="status-box" id="slotsStatus">Выбери ставку и крути</div><div class="actions-center"><button class="btn gold" id="spinSlotsBtn" type="button">Крутить</button></div><div class="paytable"><span>777 → x10</span><span>🪓🪓🪓 → x6</span><span>3 в ряд → x4</span><span>2 в ряд → x1.5</span></div></div></section>
-      <section id="rouletteScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎡 Рулетка</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="roulette"></div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheelEl"><div class="wheel-center" id="wheelNum">0</div></div></div><div class="bets-grid" id="rouletteChoices"><button class="btn choice-btn active" type="button" data-bet="red">🔴 Красное (x2)</button><button class="btn choice-btn" type="button" data-bet="black">⚫ Чёрное (x2)</button><button class="btn choice-btn" type="button" data-bet="even">Чёт (x2)</button><button class="btn choice-btn" type="button" data-bet="odd">Нечёт (x2)</button><button class="btn choice-btn" type="button" data-bet="zero">🟢 Зеро (x14)</button></div><div class="status-box" id="rouletteStatus">Выбери исход и запускай колесо</div><div class="actions-center"><button class="btn gold" id="spinRouletteBtn" type="button">Сделать ставку</button></div></div></section>
-      <section id="diceScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎲 Кости</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="dice"></div><div class="dice-stage"><div class="die" id="dieA">4</div><div class="die" id="dieB">3</div></div><div class="bets-grid" id="diceChoices"><button class="btn choice-btn active" type="button" data-pick="low">&lt; 7 (x2)</button><button class="btn choice-btn" type="button" data-pick="seven">= 7 (x4)</button><button class="btn choice-btn" type="button" data-pick="high">&gt; 7 (x2)</button></div><div class="status-box" id="diceStatus">Выбери прогноз и бросай</div><div class="actions-center"><button class="btn gold" id="rollDiceBtn" type="button">Бросить</button></div></div></section>
-      <section id="coinScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🪙 Монетка</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="coin"></div><div class="coin-stage"><div class="coin" id="coinEl">🦅</div></div><div class="bets-grid" id="coinChoices"><button class="btn choice-btn active" type="button" data-side="heads">🦅 Орёл (x2)</button><button class="btn choice-btn" type="button" data-side="tails">🪙 Решка (x2)</button></div><div class="status-box" id="coinStatus">Выбери сторону</div><div class="actions-center"><button class="btn gold" id="flipCoinBtn" type="button">Подбросить</button></div></div></section>
-      <section id="blackjackScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🃏 Блэкджек</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="blackjack"></div><div class="bj-table"><div class="bj-hand-box"><div class="bj-hand-title">Дилер: <span id="dealerScore">0</span></div><div class="bj-cards" id="dealerCards"></div></div><div class="bj-hand-box"><div class="bj-hand-title">Ты: <span id="playerScore">0</span></div><div class="bj-cards" id="playerCards"></div></div></div><div class="status-box" id="bjStatus">Сделай ставку для раздачи</div><div class="actions-center"><button class="btn gold" id="bjDealBtn" type="button">Раздать</button><button class="btn" id="bjHitBtn" type="button" disabled>Ещё</button><button class="btn" id="bjStandBtn" type="button" disabled>Хватит</button></div></div></section>
-      <section id="fortuneScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🎯 Колесо фортуны</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="fortune"></div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel fortune-wheel" id="fortuneWheelEl"><div class="wheel-center" id="fortuneLabel">x2</div></div></div><div class="status-box" id="fortuneStatus">Секторы: x0, x1.5, x2, x3, x5</div><div class="actions-center"><button class="btn gold" id="spinFortuneBtn" type="button">Крутить колесо</button></div></div></section>
-      <section id="crashScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🚀 Краш</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="crash"></div><div class="crash-box"><div class="crash-mult" id="crashMult">1.00x</div></div><div class="status-box" id="crashStatus">Запусти ракету и успей нажать «Забрать»</div><div class="actions-center"><button class="btn gold" id="crashStartBtn" type="button">Старт</button><button class="btn green" id="crashCashBtn" type="button" disabled>Забрать</button></div></div></section>
-      <section id="minesScreen" class="screen"><div class="panel"><div class="panel-head"><h2>💣 Сапёр</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="mines"></div><div class="mines-grid" id="minesGrid"></div><div class="status-box" id="minesStatus">Начни раунд: 3 мины на поле 4×4</div><div class="actions-center"><button class="btn gold" id="minesStartBtn" type="button">Новый раунд</button><button class="btn green" id="minesCashBtn" type="button" disabled>Забрать</button></div></div></section>
-      <section id="pokerScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🂱 Видеопокер</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="poker"></div><div class="poker-hand" id="pokerHand"></div><div class="status-box" id="pokerStatus">Нажми «Сдать», затем отметь карты HOLD</div><div class="actions-center"><button class="btn gold" id="pokerDealBtn" type="button">Сдать</button><button class="btn green" id="pokerDrawBtn" type="button" disabled>Заменить</button></div><div class="paytable"><span>Каре → x15</span><span>Флэш → x6</span><span>Стрит → x4</span><span>Тройка → x3</span><span>Пара → x1.5</span></div></div></section>
+      <section id="slotsScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🪓 Три топора</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Выбери ставку и нажми «Крутить». Выигрыш зависит от совпадения символов на 3 барабанах:
+              <ul>
+                <li><strong>7️⃣ 7️⃣ 7️⃣</strong> — x10 к ставке, <strong>🪓 🪓 🪓</strong> — x6.</li>
+                <li>Любые 3 одинаковых символа — x4; пара любых одинаковых — x1.5.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bet-row" data-game="slots"></div>
+          <div class="reels"><div class="reel" id="reel0">🪓</div><div class="reel" id="reel1">🪓</div><div class="reel" id="reel2">🪓</div></div>
+          <div class="status-box" id="slotsStatus">Выбери ставку и крути</div>
+          <div class="actions-center"><button class="btn gold" id="spinSlotsBtn" type="button">Крутить</button></div>
+          <div class="paytable"><span>777 → x10</span><span>🪓🪓🪓 → x6</span><span>3 в ряд → x4</span><span>2 в ряд → x1.5</span></div>
+        </div>
+      </section>
+
+      <section id="rouletteScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🎡 Рулетка</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Выбери ставку и исход (цвет, чётность или 0), затем нажми «Сделать ставку».
+              <ul>
+                <li><strong>Красное / Чёрное / Чёт / Нечёт</strong> — x2 (на 0 не играют).</li>
+                <li><strong>Зеро (0)</strong> — редкий исход с выплатой x14.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bet-row" data-game="roulette"></div>
+          <div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheelEl"><div class="wheel-center" id="wheelNum">0</div></div></div>
+          <div class="bets-grid" id="rouletteChoices"><button class="btn choice-btn active" type="button" data-bet="red">🔴 Красное (x2)</button><button class="btn choice-btn" type="button" data-bet="black">⚫ Чёрное (x2)</button><button class="btn choice-btn" type="button" data-bet="even">Чёт (x2)</button><button class="btn choice-btn" type="button" data-bet="odd">Нечёт (x2)</button><button class="btn choice-btn" type="button" data-bet="zero">🟢 Зеро (x14)</button></div>
+          <div class="status-box" id="rouletteStatus">Выбери исход и запускай колесо</div>
+          <div class="actions-center"><button class="btn gold" id="spinRouletteBtn" type="button">Сделать ставку</button></div>
+        </div>
+      </section>
+
+      <section id="diceScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🎲 Кости</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Сделай прогноз на сумму двух кубиков (от 2 до 12):
+              <ul>
+                <li><strong>&lt; 7</strong> или <strong>&gt; 7</strong> — выплата x2.</li>
+                <li><strong>= 7</strong> — точное попадание с выплатой x4.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bet-row" data-game="dice"></div>
+          <div class="dice-stage"><div class="die" id="dieA">4</div><div class="die" id="dieB">3</div></div>
+          <div class="bets-grid" id="diceChoices"><button class="btn choice-btn active" type="button" data-pick="low">&lt; 7 (x2)</button><button class="btn choice-btn" type="button" data-pick="seven">= 7 (x4)</button><button class="btn choice-btn" type="button" data-pick="high">&gt; 7 (x2)</button></div>
+          <div class="status-box" id="diceStatus">Выбери прогноз и бросай</div>
+          <div class="actions-center"><button class="btn gold" id="rollDiceBtn" type="button">Бросить</button></div>
+        </div>
+      </section>
+
+      <section id="coinScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🪙 Монетка</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Классический 50/50: выбери <strong>Орёл</strong> или <strong>Решку</strong> и нажми «Подбросить». Угадал — получаешь x2 от ставки.</div>
+          </div>
+          <div class="bet-row" data-game="coin"></div>
+          <div class="coin-stage"><div class="coin" id="coinEl">🦅</div></div>
+          <div class="bets-grid" id="coinChoices"><button class="btn choice-btn active" type="button" data-side="heads">🦅 Орёл (x2)</button><button class="btn choice-btn" type="button" data-side="tails">🪙 Решка (x2)</button></div>
+          <div class="status-box" id="coinStatus">Выбери сторону</div>
+          <div class="actions-center"><button class="btn gold" id="flipCoinBtn" type="button">Подбросить</button></div>
+        </div>
+      </section>
+
+      <section id="blackjackScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🃏 Блэкджек</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Цель — набрать очков ближе к 21, чем дилер, и не сделать перебор.
+              <ul>
+                <li><strong>«Ещё»</strong> — добрать карту; <strong>«Хватит»</strong> — передать ход дилеру (он тянет до 17).</li>
+                <li>Победа — x2, ничья — возврат ставки (x1), перебор — проигрыш.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bet-row" data-game="blackjack"></div>
+          <div class="bj-table"><div class="bj-hand-box"><div class="bj-hand-title">Дилер: <span id="dealerScore">0</span></div><div class="bj-cards" id="dealerCards"></div></div><div class="bj-hand-box"><div class="bj-hand-title">Ты: <span id="playerScore">0</span></div><div class="bj-cards" id="playerCards"></div></div></div>
+          <div class="status-box" id="bjStatus">Сделай ставку для раздачи</div>
+          <div class="actions-center"><button class="btn gold" id="bjDealBtn" type="button">Раздать</button><button class="btn" id="bjHitBtn" type="button" disabled>Ещё</button><button class="btn" id="bjStandBtn" type="button" disabled>Хватит</button></div>
+        </div>
+      </section>
+
+      <section id="fortuneScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🎯 Колесо фортуны</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Выбери ставку и крути колесо. Выплата равна ставке, умноженной на выпавший сектор: <strong>x0</strong>, <strong>x1.5</strong>, <strong>x2</strong>, <strong>x3</strong> или <strong>x5</strong>.</div>
+          </div>
+          <div class="bet-row" data-game="fortune"></div>
+          <div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel fortune-wheel" id="fortuneWheelEl"><div class="wheel-center" id="fortuneLabel">x2</div></div></div>
+          <div class="status-box" id="fortuneStatus">Секторы: x0, x1.5, x2, x3, x5</div>
+          <div class="actions-center"><button class="btn gold" id="spinFortuneBtn" type="button">Крутить колесо</button></div>
+        </div>
+      </section>
+
+      <section id="crashScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🚀 Краш</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Нажми «Старт» — множитель растёт с 1.00x. Успей нажать <strong>«Забрать»</strong> до обвала ракеты, иначе ставка сгорит.</div>
+          </div>
+          <div class="bet-row" data-game="crash"></div>
+          <div class="crash-box"><div class="crash-mult" id="crashMult">1.00x</div></div>
+          <div class="status-box" id="crashStatus">Запусти ракету и успей нажать «Забрать»</div>
+          <div class="actions-center"><button class="btn gold" id="crashStartBtn" type="button">Старт</button><button class="btn green" id="crashCashBtn" type="button" disabled>Забрать</button></div>
+        </div>
+      </section>
+
+      <section id="minesScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>💣 Сапёр</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">На поле 4×4 спрятано 3 мины. Открывай клетки с 💎 — множитель растёт (+0.45x за каждый безопасный шаг). Нажми <strong>«Забрать»</strong> в любой момент до подрыва.</div>
+          </div>
+          <div class="bet-row" data-game="mines"></div>
+          <div class="mines-grid" id="minesGrid"></div>
+          <div class="status-box" id="minesStatus">Начни раунд: 3 мины на поле 4×4</div>
+          <div class="actions-center"><button class="btn gold" id="minesStartBtn" type="button">Новый раунд</button><button class="btn green" id="minesCashBtn" type="button" disabled>Забрать</button></div>
+        </div>
+      </section>
+
+      <section id="pokerScreen" class="screen">
+        <div class="panel">
+          <div class="panel-head"><h2>🂱 Видеопокер</h2><button class="btn small back-btn" type="button">← Меню</button></div>
+          <div class="game-rules">
+            <button class="rules-toggle" type="button"><span>📖 Как играть</span><span>▾</span></button>
+            <div class="rules-body">Нажми «Сдать», отметь кнопкой <strong>HOLD</strong> карты, которые хочешь оставить, и нажми «Заменить».
+              <ul>
+                <li><strong>Каре</strong> — x15, <strong>Флэш</strong> — x6, <strong>Стрит</strong> — x4.</li>
+                <li><strong>Тройка</strong> — x3, <strong>Пара</strong> — x1.5.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bet-row" data-game="poker"></div>
+          <div class="poker-hand" id="pokerHand"></div>
+          <div class="status-box" id="pokerStatus">Нажми «Сдать», затем отметь карты HOLD</div>
+          <div class="actions-center"><button class="btn gold" id="pokerDealBtn" type="button">Сдать</button><button class="btn green" id="pokerDrawBtn" type="button" disabled>Заменить</button></div>
+          <div class="paytable"><span>Каре → x15</span><span>Флэш → x6</span><span>Стрит → x4</span><span>Тройка → x3</span><span>Пара → x1.5</span></div>
+        </div>
+      </section>
+
       <section id="leaderboardScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🏆 Рейтинг игроков</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="lb-list" id="lbList"><div class="status-box">Загрузка рейтинга...</div></div></div></section>
 
       <section id="adminScreen" class="screen">
@@ -333,7 +514,7 @@
         <h3 class="side-title"><span>📢 Партнёры</span></h3>
         <div class="ad-slot" id="adSlotSidebar">
           <span class="ad-badge">Реклама</span>
-          <div class="ad-text">Слот 260×250.<br/>Сюда можно вставить код AdSense или партнёрский баннер.</div>
+          <div class="ad-text">Слот 260×250.<br/>Сюда можно вставить партнёрский баннер позже.</div>
         </div>
       </div>
     </aside>
@@ -728,6 +909,15 @@
       setBalanceDirect(balance - bet);
       return bet;
     }
+
+    document.querySelectorAll('.rules-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const box = btn.closest('.game-rules');
+        box.classList.toggle('collapsed');
+        const arrow = btn.querySelector('span:last-child');
+        if (arrow) arrow.textContent = box.classList.contains('collapsed') ? '▸' : '▾';
+      });
+    });
 
     // 1. Слоты
     document.getElementById('spinSlotsBtn').addEventListener('click', () => {
