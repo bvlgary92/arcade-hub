@@ -99,7 +99,6 @@
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Авторизация */
     .auth-card {
       max-width: 400px;
       margin: 36px auto;
@@ -216,7 +215,6 @@
     }
     .bet-chip.active { background: var(--gold); color: #191304; border-color: var(--gold); }
 
-    /* Слоты */
     .reels {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -248,7 +246,6 @@
       border-top: 1px solid rgba(255,255,255,0.08);
     }
 
-    /* Рулетка */
     .wheel-wrap {
       display: flex;
       flex-direction: column;
@@ -308,7 +305,6 @@
     }
     .choice-btn.active { outline: 2px solid var(--gold); background: #362d5e; }
 
-    /* Кости */
     .dice-stage {
       display: flex;
       justify-content: center;
@@ -329,6 +325,67 @@
       box-shadow: 0 8px 0 #b8b2d8;
     }
 
+    .coin-stage {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0 18px;
+    }
+    .coin {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe37a, var(--gold));
+      color: #211803;
+      border: 4px solid #fff3bd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.45s ease;
+    }
+    .coin.flip { transform: rotateY(360deg) scale(1.06); }
+
+    .bj-table {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .bj-hand-box {
+      background: rgba(13, 10, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .bj-hand-title {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bj-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 58px;
+    }
+    .playing-card {
+      width: 48px;
+      height: 66px;
+      border-radius: 8px;
+      background: #fff;
+      color: #161324;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 4px 0 #b8b2d8;
+    }
+    .playing-card.red { color: #d62839; }
+
     .status-box {
       min-height: 44px;
       display: flex;
@@ -343,7 +400,6 @@
     }
     .actions-center { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-    /* Рейтинг */
     .lb-list { display: flex; flex-direction: column; gap: 8px; }
     .lb-row {
       display: flex;
@@ -375,7 +431,6 @@
   </header>
 
   <main class="container">
-    <!-- Экран входа и регистрации -->
     <section id="authScreen" class="screen active">
       <div class="auth-card">
         <h1>🎰 ARCADE HUB</h1>
@@ -432,6 +487,22 @@
             <div class="game-icon">🎲</div>
             <div class="game-title">Кости</div>
             <div class="game-desc">Угадай сумму двух кубиков: меньше 7, ровно 7 или больше 7.</div>
+          </div>
+          <span class="btn small gold">Играть →</span>
+        </button>
+        <button class="game-card" type="button" data-game="coin">
+          <div>
+            <div class="game-icon">🪙</div>
+            <div class="game-title">Монетка</div>
+            <div class="game-desc">Быстрый бросок: орёл или решка с выплатой x2.</div>
+          </div>
+          <span class="btn small gold">Играть →</span>
+        </button>
+        <button class="game-card" type="button" data-game="blackjack">
+          <div>
+            <div class="game-icon">🃏</div>
+            <div class="game-title">Блэкджек</div>
+            <div class="game-desc">Набери ближе к 21, чем дилер, и забери ставку x2.</div>
           </div>
           <span class="btn small gold">Играть →</span>
         </button>
@@ -513,6 +584,53 @@
       </div>
     </section>
 
+    <section id="coinScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🪙 Монетка</h2>
+          <button class="btn small back-btn" type="button">← Меню</button>
+        </div>
+        <div class="bet-row" data-game="coin"></div>
+        <div class="coin-stage">
+          <div class="coin" id="coinEl">🦅</div>
+        </div>
+        <div class="bets-grid" id="coinChoices">
+          <button class="btn choice-btn active" type="button" data-side="heads">🦅 Орёл (x2)</button>
+          <button class="btn choice-btn" type="button" data-side="tails">🪙 Решка (x2)</button>
+        </div>
+        <div class="status-box" id="coinStatus">Выбери сторону и подбрось монетку</div>
+        <div class="actions-center">
+          <button class="btn gold" id="flipCoinBtn" type="button">Подбросить</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="blackjackScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🃏 Блэкджек</h2>
+          <button class="btn small back-btn" type="button">← Меню</button>
+        </div>
+        <div class="bet-row" data-game="blackjack"></div>
+        <div class="bj-table">
+          <div class="bj-hand-box">
+            <div class="bj-hand-title">Дилер: <span id="dealerScore">0</span></div>
+            <div class="bj-cards" id="dealerCards"></div>
+          </div>
+          <div class="bj-hand-box">
+            <div class="bj-hand-title">Ты: <span id="playerScore">0</span></div>
+            <div class="bj-cards" id="playerCards"></div>
+          </div>
+        </div>
+        <div class="status-box" id="bjStatus">Сделай ставку, чтобы начать раздачу</div>
+        <div class="actions-center">
+          <button class="btn gold" id="bjDealBtn" type="button">Раздать</button>
+          <button class="btn" id="bjHitBtn" type="button" disabled>Ещё</button>
+          <button class="btn" id="bjStandBtn" type="button" disabled>Хватит</button>
+        </div>
+      </div>
+    </section>
+
     <section id="leaderboardScreen" class="screen">
       <div class="panel">
         <div class="panel-head">
@@ -567,11 +685,17 @@
     let balance = 1000;
     let soundOn = true;
     let audioCtx = null;
-    const selectedBet = { slots: 50, roulette: 50, dice: 50 };
+    const selectedBet = { slots: 50, roulette: 50, dice: 50, coin: 50, blackjack: 50 };
     let rouletteChoice = 'red';
     let diceChoice = 'low';
+    let coinChoice = 'heads';
     let wheelDeg = 0;
     let busy = false;
+
+    let bjActive = false;
+    let bjBet = 0;
+    let bjPlayer = [];
+    let bjDealer = [];
 
     const toFakeEmail = (login) => `${login.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@arcade.local`;
 
@@ -726,6 +850,7 @@
       return bet;
     }
 
+    // Слоты
     document.getElementById('spinSlotsBtn').addEventListener('click', () => {
       if (busy) return;
       const bet = takeBet('slots');
@@ -758,6 +883,7 @@
       }, 75);
     });
 
+    // Рулетка
     document.querySelectorAll('#rouletteChoices .choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#rouletteChoices .choice-btn').forEach(b => b.classList.remove('active'));
@@ -802,6 +928,7 @@
       }, 2250);
     });
 
+    // Кости
     document.querySelectorAll('#diceChoices .choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#diceChoices .choice-btn').forEach(b => b.classList.remove('active'));
@@ -837,6 +964,120 @@
         document.getElementById('diceStatus').textContent = `Сумма ${sum} (${a}+${b}) — мимо.`;
       }
       busy = false;
+    });
+
+    // Монетка
+    document.querySelectorAll('#coinChoices .choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#coinChoices .choice-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        coinChoice = btn.dataset.side;
+      });
+    });
+
+    document.getElementById('flipCoinBtn').addEventListener('click', () => {
+      if (busy) return;
+      const bet = takeBet('coin');
+      if (!bet) { document.getElementById('coinStatus').textContent = 'Не хватает фишек — нажми «+500».'; return; }
+      busy = true;
+      const coinEl = document.getElementById('coinEl');
+      coinEl.classList.add('flip');
+      beep(540, 0.08, 'triangle');
+      setTimeout(() => {
+        const side = Math.random() < 0.5 ? 'heads' : 'tails';
+        coinEl.textContent = side === 'heads' ? '🦅' : '🪙';
+        coinEl.classList.remove('flip');
+        if (side === coinChoice) {
+          const win = bet * 2;
+          setBalance(balance + win);
+          beep(780, 0.15, 'triangle');
+          document.getElementById('coinStatus').textContent = `Выпал${side === 'heads' ? ' орёл' : 'а решка'} — выигрыш ${win}!`;
+        } else {
+          beep(190, 0.12, 'sawtooth');
+          document.getElementById('coinStatus').textContent = `Выпал${side === 'heads' ? ' орёл' : 'а решка'} — мимо.`;
+        }
+        busy = false;
+      }, 450);
+    });
+
+    // Блэкджек
+    const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+    const SUITS = ['♠','♥','♦','♣'];
+    function drawCard() {
+      const rank = RANKS[Math.floor(Math.random() * RANKS.length)];
+      const suit = SUITS[Math.floor(Math.random() * SUITS.length)];
+      const val = rank === 'A' ? 11 : (['K','Q','J'].includes(rank) ? 10 : Number(rank));
+      return { rank, suit, val, red: suit === '♥' || suit === '♦' };
+    }
+    function calcHand(hand) {
+      let sum = hand.reduce((acc, c) => acc + c.val, 0);
+      let aces = hand.filter(c => c.rank === 'A').length;
+      while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+      return sum;
+    }
+    function renderBjTable(hideDealerHole = false) {
+      const pEl = document.getElementById('playerCards');
+      const dEl = document.getElementById('dealerCards');
+      pEl.innerHTML = bjPlayer.map(c => `<div class="playing-card ${c.red ? 'red' : ''}">${c.rank}${c.suit}</div>`).join('');
+      dEl.innerHTML = bjDealer.map((c, i) => {
+        if (hideDealerHole && i === 1) return `<div class="playing-card">🂠</div>`;
+        return `<div class="playing-card ${c.red ? 'red' : ''}">${c.rank}${c.suit}</div>`;
+      }).join('');
+      document.getElementById('playerScore').textContent = bjPlayer.length ? calcHand(bjPlayer) : 0;
+      document.getElementById('dealerScore').textContent = !bjDealer.length ? 0 : (hideDealerHole ? bjDealer[0].val : calcHand(bjDealer));
+    }
+    function finishBlackjack(message, payoutMult) {
+      bjActive = false;
+      document.getElementById('bjDealBtn').disabled = false;
+      document.getElementById('bjHitBtn').disabled = true;
+      document.getElementById('bjStandBtn').disabled = true;
+      renderBjTable(false);
+      if (payoutMult > 0) {
+        const win = Math.round(bjBet * payoutMult);
+        setBalance(balance + win);
+        beep(payoutMult >= 2 ? 780 : 520, 0.14, 'triangle');
+      } else {
+        beep(190, 0.12, 'sawtooth');
+      }
+      document.getElementById('bjStatus').textContent = message;
+    }
+
+    document.getElementById('bjDealBtn').addEventListener('click', () => {
+      if (bjActive) return;
+      const bet = takeBet('blackjack');
+      if (!bet) { document.getElementById('bjStatus').textContent = 'Не хватает фишек — нажми «+500».'; return; }
+      bjActive = true;
+      bjBet = bet;
+      bjPlayer = [drawCard(), drawCard()];
+      bjDealer = [drawCard(), drawCard()];
+      document.getElementById('bjDealBtn').disabled = true;
+      document.getElementById('bjHitBtn').disabled = false;
+      document.getElementById('bjStandBtn').disabled = false;
+      renderBjTable(true);
+      if (calcHand(bjPlayer) === 21) {
+        finishBlackjack(`Блэкджек! Выигрыш ${bet * 2} фишек.`, 2);
+      } else {
+        document.getElementById('bjStatus').textContent = 'Твой ход: добрать карту или остановиться.';
+      }
+    });
+
+    document.getElementById('bjHitBtn').addEventListener('click', () => {
+      if (!bjActive) return;
+      bjPlayer.push(drawCard());
+      renderBjTable(true);
+      const pSum = calcHand(bjPlayer);
+      if (pSum > 21) finishBlackjack(`Перебор (${pSum}). Ставка сгорела.`, 0);
+      else if (pSum === 21) document.getElementById('bjStandBtn').click();
+    });
+
+    document.getElementById('bjStandBtn').addEventListener('click', () => {
+      if (!bjActive) return;
+      while (calcHand(bjDealer) < 17) bjDealer.push(drawCard());
+      const pSum = calcHand(bjPlayer);
+      const dSum = calcHand(bjDealer);
+      if (dSum > 21 || pSum > dSum) finishBlackjack(`Победа (${pSum} против ${dSum})! +${bjBet * 2}`, 2);
+      else if (pSum === dSum) finishBlackjack(`Ничья (${pSum} : ${dSum}). Ставка возвращена.`, 1);
+      else finishBlackjack(`Дилер выиграл (${dSum} против ${pSum}).`, 0);
     });
 
     document.querySelectorAll('.game-card').forEach(c => c.addEventListener('click', () => showScreen(c.dataset.game + 'Screen')));
