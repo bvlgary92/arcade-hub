@@ -37,7 +37,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 16px;
-      background: rgba(18, 15, 29, 0.88);
+      background: rgba(18, 15, 29, 0.9);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
@@ -67,6 +67,13 @@
       font-size: 14px;
     }
 
+    .user-pill {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+
     .btn {
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -81,7 +88,6 @@
     .btn:hover:not(:disabled) { transform: translateY(-1px); background: #332b56; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.gold { background: var(--gold); color: #191304; border-color: var(--gold); }
-    .btn.red { background: var(--red); color: #fff; border-color: var(--red); }
     .btn.small { padding: 6px 10px; font-size: 12px; }
 
     .container {
@@ -90,10 +96,63 @@
       padding: 20px 16px 48px;
     }
 
-    .hero {
-      text-align: center;
-      margin-bottom: 22px;
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Авторизация */
+    .auth-card {
+      max-width: 400px;
+      margin: 36px auto;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; text-align: center; color: var(--gold); }
+    .auth-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); text-align: center; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: var(--gold); color: #191304; border-color: var(--gold); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #120f1d;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--gold); }
+
+    .auth-error {
+      min-height: 18px;
+      font-size: 12px;
+      color: #ff6b6b;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .hero { text-align: center; margin-bottom: 22px; }
     .hero h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 38px); }
     .hero p { margin: 0; color: var(--muted); font-size: 14px; }
 
@@ -120,9 +179,6 @@
     .game-icon { font-size: 32px; }
     .game-title { font-size: 19px; font-weight: 800; }
     .game-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
-
-    .screen { display: none; }
-    .screen.active { display: block; }
 
     .panel {
       background: var(--panel);
@@ -286,23 +342,73 @@
       margin-bottom: 14px;
     }
     .actions-center { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* Рейтинг */
+    .lb-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+    .lb-row.me { border-color: var(--gold); background: #322a54; }
+    .lb-left { display: flex; align-items: center; gap: 10px; }
+    .lb-rank { width: 28px; color: var(--gold); font-weight: 900; }
+    .lb-score { color: var(--gold); font-weight: 900; }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="topbar" style="display:none;">
     <div class="brand" id="goLobbyBtn">🎰 ARCADE HUB</div>
     <div class="hud-right">
+      <span class="user-pill" id="userNameLabel">Игрок</span>
       <div class="balance-pill">Фишки: <span id="balanceValue">1000</span></div>
-      <button class="btn small gold" id="refillBtn" type="button" style="display:none;">+500 бонус</button>
+      <button class="btn small gold" id="refillBtn" type="button" style="display:none;">+500</button>
+      <button class="btn small" id="leaderboardBtn" type="button">🏆 Рейтинг</button>
       <button class="btn small" id="soundBtn" type="button">🔊</button>
+      <button class="btn small" id="logoutBtn" type="button">Выйти</button>
     </div>
   </header>
 
   <main class="container">
-    <section id="lobbyScreen" class="screen active">
+    <!-- Экран входа и регистрации -->
+    <section id="authScreen" class="screen active">
+      <div class="auth-card">
+        <h1>🎰 ARCADE HUB</h1>
+        <p>Войди или создай аккаунт, чтобы копить фишки и попасть в рейтинг игроков</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" type="button">Вход</button>
+          <button class="auth-tab" id="tabRegister" type="button">Регистрация</button>
+        </div>
+
+        <form id="authForm">
+          <div class="field">
+            <label for="authLogin">Логин (латиницей или цифрами)</label>
+            <input id="authLogin" type="text" required minlength="3" maxlength="20" placeholder="player1" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="authPassword">Пароль (от 6 символов)</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="••••••" autocomplete="current-password" />
+          </div>
+          <div class="field" id="nickField" style="display:none;">
+            <label for="authNickname">Отображаемое имя в рейтинге</label>
+            <input id="authNickname" type="text" maxlength="16" placeholder="Капитан" />
+          </div>
+          <div class="auth-error" id="authError"></div>
+          <button class="btn gold" id="authSubmitBtn" type="submit" style="width:100%;">Войти</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="lobbyScreen" class="screen">
       <div class="hero">
         <h1>Мини-игры на фишки</h1>
-        <p>Тестовая сборка для проверки интерфейса и механик</p>
+        <p>Играй, копи фишки и поднимайся в таблице лидеров</p>
       </div>
       <div class="lobby-grid">
         <button class="game-card" type="button" data-game="slots">
@@ -406,18 +512,59 @@
         </div>
       </div>
     </section>
+
+    <section id="leaderboardScreen" class="screen">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🏆 Рейтинг игроков</h2>
+          <button class="btn small back-btn" type="button">← Меню</button>
+        </div>
+        <div class="lb-list" id="lbList">
+          <div class="status-box">Загрузка рейтинга...</div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <script>
-    const BALANCE_KEY = 'arcade_hub_balance_v1';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set,
+      update
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAan9NFUFiMWFzFr-wEv4glZCiuXxUmdOU",
+      authDomain: "arcade-hub-8b4b6.firebaseapp.com",
+      databaseURL: "https://arcade-hub-8b4b6-default-rtdb.firebaseio.com",
+      projectId: "arcade-hub-8b4b6",
+      storageBucket: "arcade-hub-8b4b6.firebasestorage.app",
+      messagingSenderId: "753548181639",
+      appId: "1:753548181639:web:323d8f39c56f98e77bb822"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
     const BETS = [25, 50, 100, 250];
     const SYMBOLS = ['🪓', '🍒', '🍋', '🔔', '⭐', '7️⃣'];
     const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 
-    let balance = (() => {
-      try { const v = Number(localStorage.getItem(BALANCE_KEY)); return Number.isFinite(v) && v >= 0 ? v : 1000; }
-      catch { return 1000; }
-    })();
+    let authMode = 'login';
+    let currentUser = null;
+    let currentNick = 'Игрок';
+    let balance = 1000;
     let soundOn = true;
     let audioCtx = null;
     const selectedBet = { slots: 50, roulette: 50, dice: 50 };
@@ -425,6 +572,8 @@
     let diceChoice = 'low';
     let wheelDeg = 0;
     let busy = false;
+
+    const toFakeEmail = (login) => `${login.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@arcade.local`;
 
     function beep(freq, dur = 0.08, type = 'sine') {
       if (!soundOn) return;
@@ -437,16 +586,122 @@
       } catch {}
     }
 
-    function setBalance(next) {
-      balance = Math.max(0, Math.round(next));
-      try { localStorage.setItem(BALANCE_KEY, String(balance)); } catch {}
-      document.getElementById('balanceValue').textContent = balance;
-      document.getElementById('refillBtn').style.display = balance < 100 ? 'inline-flex' : 'none';
-    }
-
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+    }
+
+    function setBalance(next, saveCloud = true) {
+      balance = Math.max(0, Math.round(next));
+      document.getElementById('balanceValue').textContent = balance;
+      document.getElementById('refillBtn').style.display = balance < 100 ? 'inline-flex' : 'none';
+      if (saveCloud && currentUser) {
+        update(ref(db, `arcade_players/${currentUser.uid}`), {
+          balance,
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+    }
+
+    async function loadOrCreateProfile(user, preferredNick = '') {
+      const pRef = ref(db, `arcade_players/${user.uid}`);
+      const snap = await get(pRef);
+      if (snap.exists()) {
+        const data = snap.val();
+        currentNick = data.name || 'Игрок';
+        setBalance(typeof data.balance === 'number' ? data.balance : 1000, false);
+      } else {
+        currentNick = (preferredNick || '').trim() || (user.email || 'player').split('@')[0];
+        await set(pRef, { name: currentNick, balance: 1000, updatedAt: Date.now() });
+        setBalance(1000, false);
+      }
+      document.getElementById('userNameLabel').textContent = currentNick;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('nickField').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти';
+      document.getElementById('authError').textContent = '';
+    }
+    document.getElementById('tabLogin').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('tabRegister').addEventListener('click', () => setAuthMode('register'));
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const loginRaw = document.getElementById('authLogin').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      const nick = document.getElementById('authNickname').value.trim();
+      const errEl = document.getElementById('authError');
+      errEl.textContent = '';
+
+      if (!/^[a-zA-Z0-9._-]{3,20}$/.test(loginRaw)) {
+        errEl.textContent = 'Логин: от 3 до 20 символов (латиница, цифры, . _ -)';
+        return;
+      }
+      const email = toFakeEmail(loginRaw);
+      try {
+        if (authMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await loadOrCreateProfile(cred.user, nick || loginRaw);
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/email-already-in-use') errEl.textContent = 'Такой логин уже занят.';
+        else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') errEl.textContent = 'Неверный логин или пароль.';
+        else if (code === 'auth/operation-not-allowed') errEl.textContent = 'В Firebase Console нужно включить вход по Email/Password.';
+        else errEl.textContent = err.message || 'Ошибка авторизации.';
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        await loadOrCreateProfile(user);
+        document.getElementById('topbar').style.display = 'flex';
+        showScreen('lobbyScreen');
+      } else {
+        document.getElementById('topbar').style.display = 'none';
+        showScreen('authScreen');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    async function openLeaderboard() {
+      showScreen('leaderboardScreen');
+      const list = document.getElementById('lbList');
+      list.innerHTML = '<div class="status-box">Загрузка рейтинга...</div>';
+      try {
+        const snap = await get(ref(db, 'arcade_players'));
+        const rows = [];
+        if (snap.exists()) {
+          const val = snap.val();
+          for (const [uid, p] of Object.entries(val)) {
+            rows.push({ uid, name: p.name || 'Игрок', balance: Number(p.balance) || 0 });
+          }
+        }
+        rows.sort((a, b) => b.balance - a.balance);
+        const top = rows.slice(0, 20);
+        if (!top.length) {
+          list.innerHTML = '<div class="status-box">Пока нет игроков в рейтинге.</div>';
+          return;
+        }
+        list.innerHTML = '';
+        top.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'lb-row' + (currentUser && p.uid === currentUser.uid ? ' me' : '');
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+          row.innerHTML = `<div class="lb-left"><span class="lb-rank">${medal}</span><span>${p.name}</span></div><div class="lb-score">${p.balance} 🪙</div>`;
+          list.appendChild(row);
+        });
+      } catch (err) {
+        list.innerHTML = `<div class="status-box">Не удалось загрузить рейтинг: ${err.message}</div>`;
+      }
     }
 
     function renderBetRows() {
@@ -471,11 +726,10 @@
       return bet;
     }
 
-    // Слоты
     document.getElementById('spinSlotsBtn').addEventListener('click', () => {
       if (busy) return;
       const bet = takeBet('slots');
-      if (!bet) { document.getElementById('slotsStatus').textContent = 'Не хватает фишек — нажми «+500 бонус».'; return; }
+      if (!bet) { document.getElementById('slotsStatus').textContent = 'Не хватает фишек — нажми «+500».'; return; }
       busy = true;
       beep(420, 0.07, 'triangle');
       const reels = [0, 1, 2].map(i => document.getElementById('reel' + i));
@@ -488,11 +742,8 @@
           const res = [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
           res.forEach((sym, i) => { reels[i].textContent = sym; });
           let mult = 0;
-          if (res[0] === res[1] && res[1] === res[2]) {
-            mult = res[0] === '7️⃣' ? 10 : (res[0] === '🪓' ? 6 : 4);
-          } else if (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) {
-            mult = 1.5;
-          }
+          if (res[0] === res[1] && res[1] === res[2]) mult = res[0] === '7️⃣' ? 10 : (res[0] === '🪓' ? 6 : 4);
+          else if (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) mult = 1.5;
           const win = Math.round(bet * mult);
           if (win > 0) {
             setBalance(balance + win);
@@ -507,7 +758,6 @@
       }, 75);
     });
 
-    // Рулетка
     document.querySelectorAll('#rouletteChoices .choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#rouletteChoices .choice-btn').forEach(b => b.classList.remove('active'));
@@ -519,14 +769,12 @@
     document.getElementById('spinRouletteBtn').addEventListener('click', () => {
       if (busy) return;
       const bet = takeBet('roulette');
-      if (!bet) { document.getElementById('rouletteStatus').textContent = 'Не хватает фишек — нажми «+500 бонус».'; return; }
+      if (!bet) { document.getElementById('rouletteStatus').textContent = 'Не хватает фишек — нажми «+500».'; return; }
       busy = true;
       beep(360, 0.08, 'triangle');
       const num = Math.floor(Math.random() * 37);
-      const extraSpin = 720 + Math.floor(Math.random() * 360);
-      wheelDeg += extraSpin;
-      const wheel = document.getElementById('wheelEl');
-      wheel.style.transform = `rotate(${wheelDeg}deg)`;
+      wheelDeg += 720 + Math.floor(Math.random() * 360);
+      document.getElementById('wheelEl').style.transform = `rotate(${wheelDeg}deg)`;
 
       setTimeout(() => {
         document.getElementById('wheelNum').textContent = num;
@@ -554,7 +802,6 @@
       }, 2250);
     });
 
-    // Кости
     document.querySelectorAll('#diceChoices .choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#diceChoices .choice-btn').forEach(b => b.classList.remove('active'));
@@ -566,7 +813,7 @@
     document.getElementById('rollDiceBtn').addEventListener('click', () => {
       if (busy) return;
       const bet = takeBet('dice');
-      if (!bet) { document.getElementById('diceStatus').textContent = 'Не хватает фишек — нажми «+500 бонус».'; return; }
+      if (!bet) { document.getElementById('diceStatus').textContent = 'Не хватает фишек — нажми «+500».'; return; }
       busy = true;
       beep(500, 0.06, 'square');
       const a = 1 + Math.floor(Math.random() * 6);
@@ -592,10 +839,10 @@
       busy = false;
     });
 
-    // Навигация и настройки
     document.querySelectorAll('.game-card').forEach(c => c.addEventListener('click', () => showScreen(c.dataset.game + 'Screen')));
     document.querySelectorAll('.back-btn').forEach(b => b.addEventListener('click', () => showScreen('lobbyScreen')));
     document.getElementById('goLobbyBtn').addEventListener('click', () => showScreen('lobbyScreen'));
+    document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
     document.getElementById('refillBtn').addEventListener('click', () => { setBalance(balance + 500); beep(660, 0.12, 'triangle'); });
     document.getElementById('soundBtn').addEventListener('click', () => {
       soundOn = !soundOn;
@@ -603,7 +850,6 @@
     });
 
     renderBetRows();
-    setBalance(balance);
   </script>
 </body>
 </html>
