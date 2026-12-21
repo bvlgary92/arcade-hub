@@ -90,6 +90,15 @@
     .sidebar { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 14px; }
     .side-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .side-title { margin: 0 0 12px; font-size: 14px; font-weight: 800; color: var(--gold); display: flex; align-items: center; justify-content: space-between; }
+    .online-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      background: rgba(46, 196, 182, 0.14);
+      border: 1px solid rgba(46, 196, 182, 0.45);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-box { background: var(--panel-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 6px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--text); }
@@ -199,7 +208,6 @@
     .lb-meta { font-size: 12px; color: var(--muted); }
     .lb-score { color: var(--gold); font-weight: 900; white-space: nowrap; }
 
-    /* Админка */
     .admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
     .admin-toolbar input { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: #120f1d; color: var(--text); font-size: 13px; }
     .admin-table-wrap { overflow-x: auto; }
@@ -277,7 +285,6 @@
       <section id="pokerScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🂱 Видеопокер</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="bet-row" data-game="poker"></div><div class="poker-hand" id="pokerHand"></div><div class="status-box" id="pokerStatus">Нажми «Сдать», затем отметь карты HOLD</div><div class="actions-center"><button class="btn gold" id="pokerDealBtn" type="button">Сдать</button><button class="btn green" id="pokerDrawBtn" type="button" disabled>Заменить</button></div><div class="paytable"><span>Каре → x15</span><span>Флэш → x6</span><span>Стрит → x4</span><span>Тройка → x3</span><span>Пара → x1.5</span></div></div></section>
       <section id="leaderboardScreen" class="screen"><div class="panel"><div class="panel-head"><h2>🏆 Рейтинг игроков</h2><button class="btn small back-btn" type="button">← Меню</button></div><div class="lb-list" id="lbList"><div class="status-box">Загрузка рейтинга...</div></div></div></section>
 
-      <!-- Кабинет администратора -->
       <section id="adminScreen" class="screen">
         <div class="panel">
           <div class="panel-head">
@@ -311,7 +318,10 @@
 
     <aside class="sidebar" id="sidebar" style="display:none;">
       <div class="side-card">
-        <h3 class="side-title"><span>👥 Уникальные визиты</span></h3>
+        <h3 class="side-title">
+          <span>👥 Уникальные визиты</span>
+          <span class="online-pill">🟢 <span id="onlineNow">0</span> онлайн</span>
+        </h3>
         <div class="stats-grid">
           <div class="stat-box"><div class="stat-val" id="visitsDay">0</div><div class="stat-lbl">Сегодня</div></div>
           <div class="stat-box"><div class="stat-val" id="visitsWeek">0</div><div class="stat-lbl">Неделя</div></div>
@@ -334,7 +344,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getDatabase, ref, get, set, update, push, onValue, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, get, set, update, push, onValue, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAan9NFUFiMWFzFr-wEv4glZCiuXxUmdOU",
@@ -365,6 +375,7 @@
     const selectedBet = { slots: 50, roulette: 50, dice: 50, coin: 50, blackjack: 50, fortune: 50, crash: 50, mines: 50, poker: 50 };
     let rouletteChoice = 'red', diceChoice = 'low', coinChoice = 'heads', wheelDeg = 0, fortuneDeg = 0;
     let adminPlayersCache = [], adminOnlyMilestones = false, giftUnsub = null;
+    let presenceUnsub = null, connectedUnsub = null;
 
     const toFakeEmail = (login) => `${login.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@arcade.local`;
 
@@ -405,6 +416,36 @@
         set(ref(db, `arcade_analytics/week/${weekKey}/${uid}`), payload),
         set(ref(db, `arcade_analytics/month/${monthKey}/${uid}`), payload)
       ]).catch(() => {});
+    }
+
+    function subscribePresence(uid) {
+      if (connectedUnsub) { connectedUnsub(); connectedUnsub = null; }
+      if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+
+      const userPresRef = ref(db, `arcade_presence/${uid}`);
+      const connRef = ref(db, '.info/connected');
+
+      connectedUnsub = onValue(connRef, (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(userPresRef).remove().catch(() => {});
+          set(userPresRef, { name: currentNick, onlineAt: Date.now() }).catch(() => {});
+        }
+      });
+
+      presenceUnsub = onValue(ref(db, 'arcade_presence'), (snap) => {
+        const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+        document.getElementById('onlineNow').textContent = count;
+      });
+    }
+
+    async function clearPresence() {
+      const uid = currentUser?.uid;
+      if (connectedUnsub) { connectedUnsub(); connectedUnsub = null; }
+      if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+      if (uid) {
+        await remove(ref(db, `arcade_presence/${uid}`)).catch(() => {});
+      }
+      document.getElementById('onlineNow').textContent = '0';
     }
 
     function subscribeGifts(uid) {
@@ -538,6 +579,7 @@
         await loadOrCreateProfile(user);
         await trackUniqueVisit(user.uid);
         subscribeAnalytics();
+        subscribePresence(user.uid);
         subscribeGifts(user.uid);
         document.getElementById('topbar').style.display = 'flex';
         document.getElementById('sidebar').style.display = 'flex';
@@ -545,6 +587,9 @@
         showScreen('lobbyScreen');
       } else {
         if (giftUnsub) { giftUnsub(); giftUnsub = null; }
+        if (connectedUnsub) { connectedUnsub(); connectedUnsub = null; }
+        if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+        document.getElementById('onlineNow').textContent = '0';
         isAdmin = false;
         document.getElementById('topbar').style.display = 'none';
         document.getElementById('sidebar').style.display = 'none';
@@ -553,13 +598,15 @@
       }
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await clearPresence();
+      await signOut(auth);
+    });
     document.getElementById('dailyBtn').addEventListener('click', () => {
       if (Date.now() < lastDailyAt + DAY_MS) return;
       lastDailyAt = Date.now(); setBalanceDirect(balance + DAILY_BONUS); beep(780, 0.16, 'triangle');
     });
 
-    // Админка: загрузка и выдача подарков
     async function loadAdminPlayers() {
       if (!isAdmin) return;
       const tbody = document.getElementById('adminPlayersBody');
